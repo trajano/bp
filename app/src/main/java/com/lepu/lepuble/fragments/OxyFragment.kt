@@ -13,6 +13,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentO2Binding
 import com.lepu.lepuble.ble.OxyBleInterface
 import com.lepu.lepuble.ble.obj.OxyDataController
 import com.lepu.lepuble.objs.Bluetooth
@@ -21,17 +22,14 @@ import com.lepu.lepuble.vals.EventMsgConst
 import com.lepu.lepuble.viewmodel.MainViewModel
 import com.lepu.lepuble.viewmodel.OxyViewModel
 import com.lepu.lepuble.views.OxyView
-import kotlinx.android.synthetic.main.fragment_o2.*
-import kotlinx.android.synthetic.main.fragment_o2.battery
-import kotlinx.android.synthetic.main.fragment_o2.battery_left_duration
-import kotlinx.android.synthetic.main.fragment_o2.ble_state
-import kotlinx.android.synthetic.main.fragment_o2.device_sn
-import kotlinx.android.synthetic.main.fragment_o2.tv_pr
 import kotlin.math.floor
 
 private const val ARG_OXY_DEVICE = "oxy_device"
 
 class OxyFragment : Fragment() {
+
+    private var _binding: FragmentO2Binding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface: OxyBleInterface
     private val model: OxyViewModel by viewModels()
@@ -94,8 +92,6 @@ class OxyFragment : Fragment() {
         bleInterface.setViewModel(model)
         bleInterface.setMainVM(activityModel)
 
-        addLiveDataObserver()
-        addLiveEventObserver()
     }
 
     override fun onCreateView(
@@ -103,18 +99,21 @@ class OxyFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        val v = inflater.inflate(R.layout.fragment_o2, container, false)
+        _binding = FragmentO2Binding.inflate(inflater, container, false)
 
-        viewOxyView = v.findViewById(R.id.oxi_view)
+        viewOxyView = binding.root.findViewById(R.id.oxi_view)
+        val currentBinding = binding
         viewOxyView.post {
-            initOxyView()
+            if (_binding === currentBinding) initOxyView()
         }
 
-        return v
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initUI()
     }
 
@@ -139,11 +138,11 @@ class OxyFragment : Fragment() {
     }
 
     private fun initUI() {
-        get_rt_data.setOnClickListener {
+        binding.getRtData.setOnClickListener {
             bleInterface.runRtTask()
         }
 
-        download_file.setOnClickListener {
+        binding.downloadFile.setOnClickListener {
             model.info.value?.apply {
                 bleInterface.downloadFiles(this)
             }
@@ -152,60 +151,60 @@ class OxyFragment : Fragment() {
 
     private fun addLiveDataObserver() {
 
-        activityModel.oxyDeviceName.observe(this) {
+        activityModel.oxyDeviceName.observe(viewLifecycleOwner) {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         }
 
-        model.dataSrc.observe(this) {
+        model.dataSrc.observe(viewLifecycleOwner) {
             if (this::oxyView.isInitialized) {
                 oxyView.setDataSrc(it)
                 oxyView.invalidate()
             }
         }
 
-        model.info.observe(this) {
-            device_sn.text = "SN：${it.sn}"
+        model.info.observe(viewLifecycleOwner) {
+            binding.deviceSn.text = "SN：${it.sn}"
         }
 
-        model.connect.observe(this) {
+        model.connect.observe(viewLifecycleOwner) {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
                 oxyView.visibility = View.VISIBLE
-                battery.visibility = View.VISIBLE
-                battery_left_duration.visibility = View.VISIBLE
+                binding.battery.visibility = View.VISIBLE
+                binding.batteryLeftDuration.visibility = View.VISIBLE
                 startWave()
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
                 oxyView.visibility = View.INVISIBLE
-                battery.visibility = View.INVISIBLE
-                battery_left_duration.visibility = View.INVISIBLE
+                binding.battery.visibility = View.INVISIBLE
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
                 stopWave()
             }
         }
 
-        model.battery.observe(this) {
-            battery.setImageLevel(it)
+        model.battery.observe(viewLifecycleOwner) {
+            binding.battery.setImageLevel(it)
         }
 
-        model.pr.observe(this) {
+        model.pr.observe(viewLifecycleOwner) {
             if (it == 0) {
-                tv_pr.text = "?"
+                binding.tvPr.text = "?"
             } else {
-                tv_pr.text = it.toString()
+                binding.tvPr.text = it.toString()
             }
         }
-        model.spo2.observe(this) {
+        model.spo2.observe(viewLifecycleOwner) {
             if (it == 0) {
-                tv_oxy.text = "?"
+                binding.tvOxy.text = "?"
             } else {
-                tv_oxy.text = it.toString()
+                binding.tvOxy.text = it.toString()
             }
         }
-//        model.pi.observe(this, {
+//        model.pi.observe(viewLifecycleOwner, {
 //            if (it == 0.0f) {
 //                tv_pi.text = "?"
 //                tv_pi.visibility = View.INVISIBLE
@@ -220,12 +219,12 @@ class OxyFragment : Fragment() {
 
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-                .observe(this) {
+                .observe(viewLifecycleOwner) {
                     connect(it as Bluetooth)
                 }
 
         LiveEventBus.get(EventMsgConst.EventMsgSendCmd)
-            .observe(this) {
+            .observe(viewLifecycleOwner) {
                 bleInterface.sendCmd(HexString.hexToBytes(it as String))
             }
     }
@@ -246,5 +245,11 @@ class OxyFragment : Fragment() {
 
         @JvmStatic
         fun newInstance() = OxyFragment()
+    }
+
+    override fun onDestroyView() {
+        if (runWave) stopWave()
+        super.onDestroyView()
+        _binding = null
     }
 }

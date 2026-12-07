@@ -14,6 +14,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentBp2Binding
 import com.lepu.lepuble.ble.Bp2BleInterface
 import com.lepu.lepuble.ble.cmd.Bp2Response.STATUS_BP_MEASURE_END
 import com.lepu.lepuble.ble.cmd.Bp2Response.STATUS_BP_MEASURING
@@ -31,15 +32,6 @@ import com.lepu.lepuble.viewmodel.Bp2ViewModel
 import com.lepu.lepuble.viewmodel.MainViewModel
 import com.lepu.lepuble.views.EcgBkg
 import com.lepu.lepuble.views.EcgView
-import kotlinx.android.synthetic.main.fragment_bp2.*
-import kotlinx.android.synthetic.main.fragment_bp2.battery
-import kotlinx.android.synthetic.main.fragment_bp2.battery_left_duration
-import kotlinx.android.synthetic.main.fragment_bp2.ble_state
-import kotlinx.android.synthetic.main.fragment_bp2.device_sn
-import kotlinx.android.synthetic.main.fragment_bp2.download_file
-import kotlinx.android.synthetic.main.fragment_bp2.get_rt_data
-import kotlinx.android.synthetic.main.fragment_bp2.tv_pr
-import kotlinx.android.synthetic.main.fragment_o2.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -48,6 +40,9 @@ import kotlin.math.floor
 
 
 class Bp2Fragment : Fragment() {
+
+    private var _binding: FragmentBp2Binding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface: Bp2BleInterface
 
@@ -115,8 +110,6 @@ class Bp2Fragment : Fragment() {
 
         bleInterface = Bp2BleInterface()
         bleInterface.setViewModel(model)
-        addLiveDataObserver()
-        addLiveEventObserver()
     }
 
     override fun onCreateView(
@@ -124,44 +117,47 @@ class Bp2Fragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        val v = inflater.inflate(R.layout.fragment_bp2, container, false)
+        _binding = FragmentBp2Binding.inflate(inflater, container, false)
 
         // add view
-        viewEcgBkg = v.findViewById<RelativeLayout>(R.id.ecg_bkg)
-        viewEcgView = v.findViewById<RelativeLayout>(R.id.ecg_view)
+        viewEcgBkg = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg)
+        viewEcgView = binding.root.findViewById<RelativeLayout>(R.id.ecg_view)
 
+        val currentBinding = binding
         viewEcgBkg.post {
-            initEcgView()
+            if (_binding === currentBinding) initEcgView()
         }
 
-        return v
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initView()
         model.isNexus.observe(viewLifecycleOwner) { isNexus ->
-            get_file_list.setText(if (isNexus) R.string.bp2_nexus_read_history else R.string.download_files)
-            get_file_list.isEnabled = !isNexus || model.nexusProtocolReady.value == true
-            download_file.setText(if (isNexus) R.string.bp2_nexus_view_history else R.string.download_file)
-            download_file.isEnabled = !isNexus || !model.nexusHistory.value.isNullOrEmpty()
-            get_rt_data.isEnabled = !isNexus
+            binding.getFileList.setText(if (isNexus) R.string.bp2_nexus_read_history else R.string.download_files)
+            binding.getFileList.isEnabled = !isNexus || model.nexusProtocolReady.value == true
+            binding.downloadFile.setText(if (isNexus) R.string.bp2_nexus_view_history else R.string.download_file)
+            binding.downloadFile.isEnabled = !isNexus || !model.nexusHistory.value.isNullOrEmpty()
+            binding.getRtData.isEnabled = !isNexus
         }
         model.nexusSerialNumber.observe(viewLifecycleOwner) {
             if (it.isNotEmpty() && model.isNexus.value == true) {
-                device_sn.text = getString(R.string.bp2_serial_number, it)
+                binding.deviceSn.text = getString(R.string.bp2_serial_number, it)
             }
         }
         model.nexusProtocolReady.observe(viewLifecycleOwner) {
             if (model.isNexus.value == true) {
-                get_file_list.isEnabled = it
-                if (it) status.setText(R.string.bp2_nexus_protocol_ready)
+                binding.getFileList.isEnabled = it
+                if (it) binding.status.setText(R.string.bp2_nexus_protocol_ready)
             }
         }
         model.nexusHistory.observe(viewLifecycleOwner) { readings ->
             if (model.isNexus.value == true) {
-                download_file.isEnabled = readings.isNotEmpty()
-                download_file.text = if (readings.isEmpty()) getString(R.string.bp2_nexus_view_history)
+                binding.downloadFile.isEnabled = readings.isNotEmpty()
+                binding.downloadFile.text = if (readings.isEmpty()) getString(R.string.bp2_nexus_view_history)
                 else getString(R.string.bp2_nexus_history_count, readings.size)
             }
         }
@@ -169,10 +165,10 @@ class Bp2Fragment : Fragment() {
 
     @ExperimentalUnsignedTypes
     private fun initView() {
-        get_file_list.setOnClickListener {
+        binding.getFileList.setOnClickListener {
             bleInterface.getFileList()
         }
-        download_file.setOnClickListener {
+        binding.downloadFile.setOnClickListener {
             if (model.isNexus.value == true) showNexusHistory()
         }
 
@@ -189,7 +185,7 @@ class Bp2Fragment : Fragment() {
 //
 //        }
 
-        get_rt_data.setOnClickListener {
+        binding.getRtData.setOnClickListener {
             bleInterface.runRtTask()
             startWave()
         }
@@ -233,74 +229,74 @@ class Bp2Fragment : Fragment() {
         ecgView = EcgView(context)
         viewEcgView.addView(ecgView)
 
-        ecg_view.visibility = View.GONE
+        binding.ecgView.visibility = View.GONE
     }
 
     // Er1ViewModel
     @OptIn(ExperimentalUnsignedTypes::class)
     private fun addLiveDataObserver(){
 
-        activityModel.er1DeviceName.observe(this) {
+        activityModel.er1DeviceName.observe(viewLifecycleOwner) {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         }
 
-        model.dataSrc.observe(this) {
+        model.dataSrc.observe(viewLifecycleOwner) {
             if (this::ecgView.isInitialized) {
                 ecgView.setDataSrc(it)
                 ecgView.invalidate()
             }
         }
 
-        model.bp2.observe(this, {
-            device_sn.text = "SN：${it.sn}"
+        model.bp2.observe(viewLifecycleOwner, {
+            binding.deviceSn.text = "SN：${it.sn}"
         })
 
-        model.connect.observe(this, {
+        model.connect.observe(viewLifecycleOwner, {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
                 if (model.isNexus.value == true) {
-                    status.setText(
+                    binding.status.setText(
                         if (model.nexusProtocolReady.value == true) R.string.bp2_nexus_protocol_ready
                         else R.string.bp2_nexus_connected
                     )
                 } else {
-                    ecg_view.visibility = View.VISIBLE
-                    battery.visibility = View.VISIBLE
-                    battery_left_duration.visibility = View.VISIBLE
+                    binding.ecgView.visibility = View.VISIBLE
+                    binding.battery.visibility = View.VISIBLE
+                    binding.batteryLeftDuration.visibility = View.VISIBLE
                 }
             } else {
-                if (model.isNexus.value == true) status.setText(R.string.bp2_nexus_disconnected)
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
-                ecg_view.visibility = View.INVISIBLE
-                battery.visibility = View.INVISIBLE
-                battery_left_duration.visibility = View.INVISIBLE
+                if (model.isNexus.value == true) binding.status.setText(R.string.bp2_nexus_disconnected)
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
+                binding.ecgView.visibility = View.INVISIBLE
+                binding.battery.visibility = View.INVISIBLE
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
                 stopWave()
             }
         })
 
-        model.status.observe(this, {
+        model.status.observe(viewLifecycleOwner, {
             when(it) {
-                STATUS_SLEEP -> status.text = "STATUS_SLEEP"
-                STATUS_MEMERY -> status.text = "STATUS_SLEEP"
-                STATUS_CHARGE -> status.text = "STATUS_CHARGE"
-                STATUS_READY -> status.text = "STATUS_READY"
-                STATUS_BP_MEASURING -> status.text = "STATUS_BP_MEASURING"
-                STATUS_BP_MEASURE_END -> status.text = "STATUS_BP_MEASURE_END"
-                STATUS_ECG_MEASURING -> status.text = "STATUS_ECG_MEASURING"
-                STATUS_ECG_MEASURE_END -> status.text = "STATUS_ECG_MEASURE_END"
+                STATUS_SLEEP -> binding.status.text = "STATUS_SLEEP"
+                STATUS_MEMERY -> binding.status.text = "STATUS_SLEEP"
+                STATUS_CHARGE -> binding.status.text = "STATUS_CHARGE"
+                STATUS_READY -> binding.status.text = "STATUS_READY"
+                STATUS_BP_MEASURING -> binding.status.text = "STATUS_BP_MEASURING"
+                STATUS_BP_MEASURE_END -> binding.status.text = "STATUS_BP_MEASURE_END"
+                STATUS_ECG_MEASURING -> binding.status.text = "STATUS_ECG_MEASURING"
+                STATUS_ECG_MEASURE_END -> binding.status.text = "STATUS_ECG_MEASURE_END"
             }
         })
 
-        model.duration.observe(this, {
+        model.duration.observe(viewLifecycleOwner, {
             if (it == 0) {
-                measure_duration.text = "?"
-                start_at.text = "?"
+                binding.measureDuration.text = "?"
+                binding.startAt.text = "?"
             } else {
-                measure_duration.text = "$it s"
+                binding.measureDuration.text = "$it s"
 
 //                val day = it/60/60/24
 //                val hour = it/60/60 % 24
@@ -316,47 +312,47 @@ class Bp2Fragment : Fragment() {
             }
         })
 
-        model.pr.observe(this, {
+        model.pr.observe(viewLifecycleOwner, {
             if (it == 0) {
-                tv_pr.text = "?"
+                binding.tvPr.text = "?"
             } else {
-                tv_pr.text = it.toString()
+                binding.tvPr.text = it.toString()
             }
         })
 
-        model.sys.observe(this, {
+        model.sys.observe(viewLifecycleOwner, {
             if (it == 0) {
-                tv_sys.text = "?"
+                binding.tvSys.text = "?"
             } else {
-                tv_sys.text = it.toString()
+                binding.tvSys.text = it.toString()
             }
         })
 
-        model.dia.observe(this, {
+        model.dia.observe(viewLifecycleOwner, {
             if (it == 0) {
-                tv_dia.text = "?"
+                binding.tvDia.text = "?"
             } else {
-                tv_dia.text = it.toString()
+                binding.tvDia.text = it.toString()
             }
         })
 
-        model.mean.observe(this, {
+        model.mean.observe(viewLifecycleOwner, {
             if (it == 0) {
-                tv_mean.text = "?"
+                binding.tvMean.text = "?"
             } else {
-                tv_mean.text = it.toString()
+                binding.tvMean.text = it.toString()
             }
         })
 
-        model.battery.observe(this, {
-            battery.setImageLevel(it)
+        model.battery.observe(viewLifecycleOwner, {
+            binding.battery.setImageLevel(it)
         })
 
-        model.hr.observe(this, {
+        model.hr.observe(viewLifecycleOwner, {
             if (it == 0) {
-                hr.text = "?"
+                binding.hr.text = "?"
             } else {
-                hr.text = it.toString()
+                binding.hr.text = it.toString()
             }
         })
     }
@@ -369,12 +365,12 @@ class Bp2Fragment : Fragment() {
      */
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 connect(it as Bluetooth)
             })
 
         LiveEventBus.get(EventMsgConst.EventMsgSendCmd)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 bleInterface.sendCmd(HexString.hexToBytes(it as String))
             })
     }
@@ -388,5 +384,11 @@ class Bp2Fragment : Fragment() {
 
         @JvmStatic
         fun newInstance() = Bp2Fragment()
+    }
+
+    override fun onDestroyView() {
+        if (runWave) stopWave()
+        super.onDestroyView()
+        _binding = null
     }
 }

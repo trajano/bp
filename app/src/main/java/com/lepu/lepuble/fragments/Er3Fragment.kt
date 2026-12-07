@@ -18,6 +18,7 @@ import androidx.fragment.app.viewModels
 import com.blankj.utilcode.util.LogUtils
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentEr3Binding
 import com.lepu.lepuble.activity.About
 import com.lepu.lepuble.ble.Er3BleInterface
 import com.lepu.lepuble.ble.obj.EcgDataController
@@ -28,12 +29,15 @@ import com.lepu.lepuble.viewmodel.MainViewModel
 import com.lepu.lepuble.views.EcgBkg12
 import com.lepu.lepuble.views.EcgView
 import com.lepu.lepuble.views.EcgView12
-import kotlinx.android.synthetic.main.fragment_er3.*
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.floor
 
 class Er3Fragment: Fragment() {
+
+    private var _binding: FragmentEr3Binding? = null
+    private val binding get() = checkNotNull(_binding)
+
     private lateinit var bleInterface: Er3BleInterface
 
     private val model: Er3ViewModel by viewModels()
@@ -167,52 +171,53 @@ class Er3Fragment: Fragment() {
 //        }
         bleInterface = Er3BleInterface()
         bleInterface.setViewModel(model)
-        addLiveDataObserver()
-        addLiveEventObserver()
     }
 
     override fun onCreateView(
             inflater: LayoutInflater, container: ViewGroup?,
             savedInstanceState: Bundle?
     ): View? {
-        val v = inflater.inflate(R.layout.fragment_er3, container, false)
+        _binding = FragmentEr3Binding.inflate(inflater, container, false)
 
         // add view
-        viewEcgBkg1 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_1)
-        viewEcgBkg2 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_2)
-        viewEcgBkg3 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_3)
-        viewEcgBkg4 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_4)
-        viewEcgBkg5 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_5)
-        viewEcgBkg6 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_6)
-        viewEcgBkg7 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_7)
-        viewEcgBkg8 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_8)
-        viewEcgBkg9 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_9)
-        viewEcgBkg10 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_10)
-        viewEcgBkg11 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_11)
-        viewEcgBkg12 = v.findViewById<RelativeLayout>(R.id.ecg_bkg_12)
+        viewEcgBkg1 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_1)
+        viewEcgBkg2 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_2)
+        viewEcgBkg3 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_3)
+        viewEcgBkg4 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_4)
+        viewEcgBkg5 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_5)
+        viewEcgBkg6 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_6)
+        viewEcgBkg7 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_7)
+        viewEcgBkg8 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_8)
+        viewEcgBkg9 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_9)
+        viewEcgBkg10 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_10)
+        viewEcgBkg11 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_11)
+        viewEcgBkg12 = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg_12)
 
-        viewEcgView1 = v.findViewById<RelativeLayout>(R.id.ecg_view_1)
-        viewEcgView2 = v.findViewById<RelativeLayout>(R.id.ecg_view_2)
-        viewEcgView3 = v.findViewById<RelativeLayout>(R.id.ecg_view_3)
-        viewEcgView4 = v.findViewById<RelativeLayout>(R.id.ecg_view_4)
-        viewEcgView5 = v.findViewById<RelativeLayout>(R.id.ecg_view_5)
-        viewEcgView6 = v.findViewById<RelativeLayout>(R.id.ecg_view_6)
-        viewEcgView7 = v.findViewById<RelativeLayout>(R.id.ecg_view_7)
-        viewEcgView8 = v.findViewById<RelativeLayout>(R.id.ecg_view_8)
-        viewEcgView9 = v.findViewById<RelativeLayout>(R.id.ecg_view_9)
-        viewEcgView10 = v.findViewById<RelativeLayout>(R.id.ecg_view_10)
-        viewEcgView11 = v.findViewById<RelativeLayout>(R.id.ecg_view_11)
-        viewEcgView12 = v.findViewById<RelativeLayout>(R.id.ecg_view_12)
+        viewEcgView1 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_1)
+        viewEcgView2 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_2)
+        viewEcgView3 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_3)
+        viewEcgView4 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_4)
+        viewEcgView5 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_5)
+        viewEcgView6 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_6)
+        viewEcgView7 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_7)
+        viewEcgView8 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_8)
+        viewEcgView9 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_9)
+        viewEcgView10 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_10)
+        viewEcgView11 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_11)
+        viewEcgView12 = binding.root.findViewById<RelativeLayout>(R.id.ecg_view_12)
 
+        val currentBinding = binding
         viewEcgBkg12.post {
-            initEcgView()
+            if (_binding === currentBinding) initEcgView()
         }
 
-        return v
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initView()
 
 //        startWave()
@@ -237,18 +242,18 @@ class Er3Fragment: Fragment() {
 //
 //        }
 
-        get_rt_data.setOnClickListener {
+        binding.getRtData.setOnClickListener {
             bleInterface.runRtTask()
             startWave()
         }
 
-        about.setOnClickListener {
+        binding.about.setOnClickListener {
             val i = Intent(activity, About::class.java)
             i.putExtra("er3", model.er3.value)
             startActivity(i)
         }
 
-        planets_spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+        binding.planetsSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>?,
                 view: View?,
@@ -263,7 +268,7 @@ class Er3Fragment: Fragment() {
             }
         }
 
-        factory_reset.setOnClickListener {
+        binding.factoryReset.setOnClickListener {
             bleInterface.factoryReset()
         }
     }
@@ -380,147 +385,147 @@ class Er3Fragment: Fragment() {
 
     private fun ecgViewVisible(b: Boolean) {
         if (b) {
-            ecg_view_1.visibility = View.VISIBLE
-            ecg_view_2.visibility = View.VISIBLE
-            ecg_view_3.visibility = View.VISIBLE
-            ecg_view_4.visibility = View.VISIBLE
-            ecg_view_5.visibility = View.VISIBLE
-            ecg_view_6.visibility = View.VISIBLE
-            ecg_view_7.visibility = View.VISIBLE
-            ecg_view_8.visibility = View.VISIBLE
-            ecg_view_9.visibility = View.VISIBLE
-            ecg_view_10.visibility = View.VISIBLE
-            ecg_view_11.visibility = View.VISIBLE
-            ecg_view_12.visibility = View.VISIBLE
+            binding.ecgView1.visibility = View.VISIBLE
+            binding.ecgView2.visibility = View.VISIBLE
+            binding.ecgView3.visibility = View.VISIBLE
+            binding.ecgView4.visibility = View.VISIBLE
+            binding.ecgView5.visibility = View.VISIBLE
+            binding.ecgView6.visibility = View.VISIBLE
+            binding.ecgView7.visibility = View.VISIBLE
+            binding.ecgView8.visibility = View.VISIBLE
+            binding.ecgView9.visibility = View.VISIBLE
+            binding.ecgView10.visibility = View.VISIBLE
+            binding.ecgView11.visibility = View.VISIBLE
+            binding.ecgView12.visibility = View.VISIBLE
         } else {
-            ecg_view_1.visibility = View.GONE
-            ecg_view_2.visibility = View.GONE
-            ecg_view_3.visibility = View.GONE
-            ecg_view_4.visibility = View.GONE
-            ecg_view_5.visibility = View.GONE
-            ecg_view_6.visibility = View.GONE
-            ecg_view_7.visibility = View.GONE
-            ecg_view_8.visibility = View.GONE
-            ecg_view_9.visibility = View.GONE
-            ecg_view_10.visibility = View.GONE
-            ecg_view_11.visibility = View.GONE
-            ecg_view_12.visibility = View.GONE
+            binding.ecgView1.visibility = View.GONE
+            binding.ecgView2.visibility = View.GONE
+            binding.ecgView3.visibility = View.GONE
+            binding.ecgView4.visibility = View.GONE
+            binding.ecgView5.visibility = View.GONE
+            binding.ecgView6.visibility = View.GONE
+            binding.ecgView7.visibility = View.GONE
+            binding.ecgView8.visibility = View.GONE
+            binding.ecgView9.visibility = View.GONE
+            binding.ecgView10.visibility = View.GONE
+            binding.ecgView11.visibility = View.GONE
+            binding.ecgView12.visibility = View.GONE
         }
     }
 
     // Er1ViewModel
     private fun addLiveDataObserver(){
 
-        activityModel.er1DeviceName.observe(this) {
+        activityModel.er1DeviceName.observe(viewLifecycleOwner) {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         }
 
-        model.dataSrc1.observe(this) {
+        model.dataSrc1.observe(viewLifecycleOwner) {
             if (this::ecgView1.isInitialized) {
                 ecgView1.setDataSrc(it)
                 ecgView1.invalidate()
             }
         }
-        model.dataSrc2.observe(this) {
+        model.dataSrc2.observe(viewLifecycleOwner) {
             if (this::ecgView2.isInitialized) {
                 ecgView2.setDataSrc(it)
                 ecgView2.invalidate()
             }
         }
-        model.dataSrc3.observe(this) {
+        model.dataSrc3.observe(viewLifecycleOwner) {
             if (this::ecgView3.isInitialized) {
                 ecgView3.setDataSrc(it)
                 ecgView3.invalidate()
             }
         }
-        model.dataSrc4.observe(this) {
+        model.dataSrc4.observe(viewLifecycleOwner) {
             if (this::ecgView4.isInitialized) {
                 ecgView4.setDataSrc(it)
                 ecgView4.invalidate()
             }
         }
-        model.dataSrc5.observe(this) {
+        model.dataSrc5.observe(viewLifecycleOwner) {
             if (this::ecgView5.isInitialized) {
                 ecgView5.setDataSrc(it)
                 ecgView5.invalidate()
             }
         }
-        model.dataSrc6.observe(this) {
+        model.dataSrc6.observe(viewLifecycleOwner) {
             if (this::ecgView6.isInitialized) {
                 ecgView6.setDataSrc(it)
                 ecgView6.invalidate()
             }
         }
-        model.dataSrc7.observe(this) {
+        model.dataSrc7.observe(viewLifecycleOwner) {
             if (this::ecgView7.isInitialized) {
                 ecgView7.setDataSrc(it)
                 ecgView7.invalidate()
             }
         }
-        model.dataSrc8.observe(this) {
+        model.dataSrc8.observe(viewLifecycleOwner) {
             if (this::ecgView8.isInitialized) {
                 ecgView8.setDataSrc(it)
                 ecgView8.invalidate()
             }
         }
-        model.dataSrc9.observe(this) {
+        model.dataSrc9.observe(viewLifecycleOwner) {
             if (this::ecgView9.isInitialized) {
                 ecgView9.setDataSrc(it)
                 ecgView9.invalidate()
             }
         }
-        model.dataSrc10.observe(this) {
+        model.dataSrc10.observe(viewLifecycleOwner) {
             if (this::ecgView10.isInitialized) {
                 ecgView10.setDataSrc(it)
                 ecgView10.invalidate()
             }
         }
-        model.dataSrc11.observe(this) {
+        model.dataSrc11.observe(viewLifecycleOwner) {
             if (this::ecgView11.isInitialized) {
                 ecgView11.setDataSrc(it)
                 ecgView11.invalidate()
             }
         }
-        model.dataSrc12.observe(this) {
+        model.dataSrc12.observe(viewLifecycleOwner) {
             if (this::ecgView12.isInitialized) {
                 ecgView12.setDataSrc(it)
                 ecgView12.invalidate()
             }
         }
 
-        model.er3.observe(this) {
-            device_sn.text = "SN：${it.sn}"
+        model.er3.observe(viewLifecycleOwner) {
+            binding.deviceSn.text = "SN：${it.sn}"
 
-            about.isEnabled = true
-            about.setTextColor(resources.getColor(R.color.colorPrimary))
+            binding.about.isEnabled = true
+            binding.about.setTextColor(resources.getColor(R.color.colorPrimary))
         }
 
-        model.connect.observe(this) {
+        model.connect.observe(viewLifecycleOwner) {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
                 ecgViewVisible(true)
-                battery.visibility = View.VISIBLE
-                battery_left_duration.visibility = View.VISIBLE
+                binding.battery.visibility = View.VISIBLE
+                binding.batteryLeftDuration.visibility = View.VISIBLE
 
                 dialog?.dismiss()
                 Toast.makeText(activity, "Paired successfully.", Toast.LENGTH_SHORT).show()
 //                bleInterface.runRtTask()
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
                 ecgViewVisible(false)
-                battery.visibility = View.INVISIBLE
-                battery_left_duration.visibility = View.INVISIBLE
+                binding.battery.visibility = View.INVISIBLE
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
                 stopWave()
             }
         }
 
-        model.duration.observe(this) {
+        model.duration.observe(viewLifecycleOwner) {
             if (it == 0) {
-                measure_duration.text = "?"
+                binding.measureDuration.text = "?"
             } else {
                 val day = it / 60 / 60 / 24
                 val hour = it / 60 / 60 % 24
@@ -528,31 +533,31 @@ class Er3Fragment: Fragment() {
 
                 val start = System.currentTimeMillis() - it * 1000
                 if (day != 0) {
-                    measure_duration.text = "$day d $hour h $minute min"
+                    binding.measureDuration.text = "$day d $hour h $minute min"
                 } else {
-                    measure_duration.text = "$hour h $minute min"
+                    binding.measureDuration.text = "$hour h $minute min"
                 }
             }
         }
 
-        model.battery.observe(this) {
-            battery.setImageLevel(it)
+        model.battery.observe(viewLifecycleOwner) {
+            binding.battery.setImageLevel(it)
         }
 
-        model.hr.observe(this) {
+        model.hr.observe(viewLifecycleOwner) {
             if (it == 0) {
-                hr.text = "?"
+                binding.hr.text = "?"
             } else {
-                hr.text = it.toString()
+                binding.hr.text = it.toString()
             }
         }
 
-        model.temp.observe(this) {
-            temp.text = "TEMP: $it dec"
+        model.temp.observe(viewLifecycleOwner) {
+            binding.temp.text = "TEMP: $it dec"
         }
 
-        model.spo2.observe(this) {
-            spo2.text = "SpO2: $it %"
+        model.spo2.observe(viewLifecycleOwner) {
+            binding.spo2.text = "SpO2: $it %"
         }
     }
 
@@ -564,7 +569,7 @@ class Er3Fragment: Fragment() {
      */
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-                .observe(this) {
+                .observe(viewLifecycleOwner) {
                     connect(it as Bluetooth)
                     dialog = ProgressDialog(activity)
                     dialog?.setMessage("Pairing")
@@ -573,7 +578,7 @@ class Er3Fragment: Fragment() {
                 }
 
         LiveEventBus.get(EventMsgConst.EventEr3GetConfig)
-            .observe(this) {
+            .observe(viewLifecycleOwner) {
                 val msg = when (it as Int) {
                     0 -> "Monitoring mode"
                     1 -> "Surgery mode"
@@ -582,7 +587,7 @@ class Er3Fragment: Fragment() {
                 }
 
                 Toast.makeText(this.activity, msg, Toast.LENGTH_SHORT).show()
-                planets_spinner.setSelection(it, true)
+                binding.planetsSpinner.setSelection(it, true)
             }
     }
 
@@ -595,5 +600,11 @@ class Er3Fragment: Fragment() {
 
         @JvmStatic
         fun newInstance() = Er3Fragment()
+    }
+
+    override fun onDestroyView() {
+        if (runWave) stopWave()
+        super.onDestroyView()
+        _binding = null
     }
 }

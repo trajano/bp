@@ -2,14 +2,17 @@ package com.lepu.lepuble.activity
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import com.lepu.lepuble.R
 import com.lepu.lepuble.ble.obj.LepuDevice
-import kotlinx.android.synthetic.main.activity_about.*
+import com.lepu.lepuble.databinding.ActivityAboutBinding
 
 class About : AppCompatActivity() {
+
+    private lateinit var binding: ActivityAboutBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_about)
+        binding = ActivityAboutBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         initUi()
     }
@@ -20,8 +23,8 @@ class About : AppCompatActivity() {
         val device = i.getParcelableExtra<LepuDevice>("er3")
 
         if (device != null) {
-            sn.text = device.sn
-            version.text = device.fwV
+            binding.sn.text = device.sn
+            binding.version.text = device.fwV
         }
     }
 }

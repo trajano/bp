@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import com.blankj.utilcode.util.LogUtils
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentKcaBinding
 import com.lepu.lepuble.ble.KcaBleInterface
 import com.lepu.lepuble.ble.OxyBleInterface
 import com.lepu.lepuble.ble.cmd.KcaBleCmd
@@ -21,20 +22,15 @@ import com.lepu.lepuble.objs.Bluetooth
 import com.lepu.lepuble.vals.EventMsgConst
 import com.lepu.lepuble.viewmodel.KcaViewModel
 import com.lepu.lepuble.viewmodel.MainViewModel
-import kotlinx.android.synthetic.main.fragment_kca.*
-import kotlinx.android.synthetic.main.fragment_kca.battery
-import kotlinx.android.synthetic.main.fragment_kca.battery_left_duration
-import kotlinx.android.synthetic.main.fragment_kca.ble_state
-import kotlinx.android.synthetic.main.fragment_kca.device_sn
-import kotlinx.android.synthetic.main.fragment_kca.tv_pr
-import kotlinx.android.synthetic.main.fragment_kca.view.*
-import kotlinx.android.synthetic.main.fragment_o2.*
 import java.text.SimpleDateFormat
 import java.util.*
 
 private const val ARG_KCA_DEVICE = "kca_device"
 
 class KcaFragment : Fragment() {
+
+    private var _binding: FragmentKcaBinding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface: KcaBleInterface
 
@@ -50,8 +46,6 @@ class KcaFragment : Fragment() {
         super.onCreate(savedInstanceState)
         bleInterface = KcaBleInterface()
         bleInterface.setViewModel(model)
-        addLiveDataObserver()
-        addLiveEventObserver()
         initVars()
     }
 
@@ -60,15 +54,21 @@ class KcaFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        val v = inflater.inflate(R.layout.fragment_kca, container, false)
+        _binding = FragmentKcaBinding.inflate(inflater, container, false)
 
-        v.action_measure_config.setOnClickListener {
+        binding.actionMeasureConfig.setOnClickListener {
 //            val i = Intent(activity, KcaConfigActivity::class.java)
 //            i.putExtra("kca_measure_config", kcaConfig)
 //            startActivity(i)
         }
 
-        return v
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
     }
 
     private fun initVars() {
@@ -78,66 +78,66 @@ class KcaFragment : Fragment() {
     // KcaViewModel
     private fun addLiveDataObserver(){
 
-        activityModel.kcaDeviceName.observe(this, {
+        activityModel.kcaDeviceName.observe(viewLifecycleOwner, {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = "SN：$it"
+                binding.deviceSn.text = "SN：$it"
             }
         })
-//        activityModel.kcaBluetooth.observe(this, {
+//        activityModel.kcaBluetooth.observe(viewLifecycleOwner, {
 //            connect(it)
 //        })
 
-        model.connect.observe(this, {
+        model.connect.observe(viewLifecycleOwner, {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
-                battery.visibility = View.VISIBLE
-                battery_left_duration.visibility = View.VISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
+                binding.battery.visibility = View.VISIBLE
+                binding.batteryLeftDuration.visibility = View.VISIBLE
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
-                battery.visibility = View.INVISIBLE
-                battery_left_duration.visibility = View.INVISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
+                binding.battery.visibility = View.INVISIBLE
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
                 clearVar()
             }
         })
 
-        model.battery.observe(this, {
-            battery.setImageLevel(it)
+        model.battery.observe(viewLifecycleOwner, {
+            binding.battery.setImageLevel(it)
         })
 
-//        model.device.observe(this, deviceObserver)
-        model.measureState.observe(this, {
+//        model.device.observe(viewLifecycleOwner, deviceObserver)
+        model.measureState.observe(viewLifecycleOwner, {
             when(it) {
                 KcaBleCmd.KEY_MEASURE_START -> {
-                    measure_time.text = "?"
-                    tv_sys.text = "?"
-                    tv_dia.text = "?"
-                    tv_avg.text = "?"
-                    tv_pr.text = "?"
+                    binding.measureTime.text = "?"
+                    binding.tvSys.text = "?"
+                    binding.tvDia.text = "?"
+                    binding.tvAvg.text = "?"
+                    binding.tvPr.text = "?"
                 }
                 KcaBleCmd.KEY_MEASURING -> {
-                    measure_time.text = ""
-                    tv_dia.text = ""
-                    tv_avg.text = ""
-                    tv_pr.text = ""
+                    binding.measureTime.text = ""
+                    binding.tvDia.text = ""
+                    binding.tvAvg.text = ""
+                    binding.tvPr.text = ""
                 }
                 KcaBleCmd.KEY_MEASURE_RESULT -> {
 
                 }
             }
         })
-        model.rtBp.observe(this, {
-            tv_sys.text = it.toString()
+        model.rtBp.observe(viewLifecycleOwner, {
+            binding.tvSys.text = it.toString()
         })
-        model.bpResult.observe(this, {
+        model.bpResult.observe(viewLifecycleOwner, {
             val time = Calendar.getInstance().time
             val f = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault())
-            measure_time.text = f.format(it.date)
-            tv_sys.text = it.sys.toString()
-            tv_dia.text = it.dia.toString()
-            tv_avg.text = ((it.sys + it.dia)/2).toString()
-            tv_pr.text = it.pr.toString()
+            binding.measureTime.text = f.format(it.date)
+            binding.tvSys.text = it.sys.toString()
+            binding.tvDia.text = it.dia.toString()
+            binding.tvAvg.text = ((it.sys + it.dia)/2).toString()
+            binding.tvPr.text = it.pr.toString()
         })
     }
 
@@ -159,7 +159,7 @@ class KcaFragment : Fragment() {
      */
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-                .observe(this, {
+                .observe(viewLifecycleOwner, {
                     connect(it as Bluetooth)
                 })
     }
@@ -183,5 +183,10 @@ class KcaFragment : Fragment() {
 
         @JvmStatic
         fun newInstance() = KcaFragment()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

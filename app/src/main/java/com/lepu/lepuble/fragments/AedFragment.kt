@@ -10,6 +10,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentAedBinding
 import com.lepu.lepuble.ble.AedBleInterface
 import com.lepu.lepuble.ble.Er1BleInterface
 import com.lepu.lepuble.objs.Bluetooth
@@ -18,16 +19,12 @@ import com.lepu.lepuble.vals.EventMsgConst
 import com.lepu.lepuble.viewmodel.AedViewModel
 import com.lepu.lepuble.viewmodel.Er1ViewModel
 import com.lepu.lepuble.viewmodel.MainViewModel
-import kotlinx.android.synthetic.main.fragment_aed.*
-import kotlinx.android.synthetic.main.fragment_er1.*
-import kotlinx.android.synthetic.main.fragment_er1.battery
-import kotlinx.android.synthetic.main.fragment_er1.battery_left_duration
-import kotlinx.android.synthetic.main.fragment_er1.ble_state
-import kotlinx.android.synthetic.main.fragment_er1.device_sn
-import kotlinx.android.synthetic.main.fragment_er1.speed
 
 
 class AedFragment : Fragment() {
+
+    private var _binding: FragmentAedBinding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface : AedBleInterface
 
@@ -39,8 +36,6 @@ class AedFragment : Fragment() {
 
         bleInterface = AedBleInterface()
         bleInterface.setViewModel(model)
-        addLiveDataObserver()
-        addLiveEventObserver()
     }
 
     override fun onCreateView(
@@ -48,23 +43,26 @@ class AedFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_aed, container, false)
+        _binding = FragmentAedBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initView()
     }
 
     private fun initView() {
-        send_cmd.setOnClickListener {
+        binding.sendCmd.setOnClickListener {
             bleInterface.configSerial(
-                adult_f.text.toString().toInt(),
-                adult_s.text.toString().toInt(),
-                adult_t.text.toString().toInt(),
-                child_f.text.toString().toInt(),
-                child_s.text.toString().toInt(),
-                child_t.text.toString().toInt()
+                binding.adultF.text.toString().toInt(),
+                binding.adultS.text.toString().toInt(),
+                binding.adultT.text.toString().toInt(),
+                binding.childF.text.toString().toInt(),
+                binding.childS.text.toString().toInt(),
+                binding.childT.text.toString().toInt()
             )
         }
     }
@@ -76,35 +74,35 @@ class AedFragment : Fragment() {
 
     @ExperimentalUnsignedTypes
     private fun addLiveDataObserver() {
-        activityModel.er1DeviceName.observe(this, {
+        activityModel.er1DeviceName.observe(viewLifecycleOwner, {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         })
 
 
-        model.aed.observe(this, {
-            device_sn.text = "SN：${it.sn}"
+        model.aed.observe(viewLifecycleOwner, {
+            binding.deviceSn.text = "SN：${it.sn}"
         })
 
-        model.connect.observe(this, {
+        model.connect.observe(viewLifecycleOwner, {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
-                battery_left_duration.visibility = View.VISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
+                binding.batteryLeftDuration.visibility = View.VISIBLE
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
-                battery_left_duration.visibility = View.INVISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
             }
         })
 
-        model.battery.observe(this, {
-            battery.setImageLevel(it)
+        model.battery.observe(viewLifecycleOwner, {
+            binding.battery.setImageLevel(it)
         })
 
-        model.speed.observe(this, {
-            speed.text = "$it kb/s"
+        model.speed.observe(viewLifecycleOwner, {
+            binding.speed.text = "$it kb/s"
         })
     }
 
@@ -115,17 +113,12 @@ class AedFragment : Fragment() {
      */
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 connect(it as Bluetooth)
             })
 
-        LiveEventBus.get(EventMsgConst.EventCommonMsg)
-            .observe(this, {
-                download_progress.text = it as String
-            })
-
         LiveEventBus.get(EventMsgConst.EventMsgSendCmd)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 bleInterface.sendCmd(HexString.hexToBytes(it as String))
             })
     }
@@ -133,5 +126,10 @@ class AedFragment : Fragment() {
     companion object {
         @JvmStatic
         fun newInstance() = AedFragment()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

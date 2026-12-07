@@ -3,7 +3,6 @@ package com.lepu.lepuble.activity
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
-import android.bluetooth.le.BluetoothLeScanner
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
@@ -16,14 +15,13 @@ import android.widget.AdapterView
 import androidx.annotation.RequiresApi
 import com.blankj.utilcode.util.LogUtils
 import com.jeremyliao.liveeventbus.LiveEventBus
-import com.lepu.lepuble.R
 import com.lepu.lepuble.objs.BleAdapter
+import com.lepu.lepuble.databinding.ActivitySearchBinding
 import com.lepu.lepuble.objs.Bluetooth
 import com.lepu.lepuble.objs.BluetoothController
 import com.lepu.lepuble.vals.EventMsgConst
 import com.lepu.lepuble.vals.curModel
 import com.lepu.lepuble.vals.support2MPhy
-import kotlinx.android.synthetic.main.activity_search.*
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import java.util.*
@@ -32,12 +30,15 @@ import kotlin.concurrent.schedule
 
 class SearchActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivitySearchBinding
+
     private lateinit var adapter: BleAdapter
     private lateinit var list : ArrayList<Bluetooth>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_search)
+        binding = ActivitySearchBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         initBle()
         initUI()
     }
@@ -48,10 +49,10 @@ class SearchActivity : AppCompatActivity() {
 
         setAdapter()
 
-        action_back.setOnClickListener {
+        binding.actionBack.setOnClickListener {
             this.finish()
         }
-        refresh.setOnClickListener {
+        binding.refresh.setOnClickListener {
             startDiscover()
         }
 
@@ -60,8 +61,8 @@ class SearchActivity : AppCompatActivity() {
     private fun setAdapter() {
         list = BluetoothController.getDevices(curModel)
         adapter = BleAdapter(this, list)
-        ble_list.adapter = adapter
-        ble_list.onItemClickListener =
+        binding.bleList.adapter = adapter
+        binding.bleList.onItemClickListener =
             AdapterView.OnItemClickListener { parent, view, position, id ->
 //                connect(BluetoothController.getDevices()[position])
                 val b = adapter.deviceList[position]
@@ -88,8 +89,6 @@ class SearchActivity : AppCompatActivity() {
         bluetoothAdapter = bluetoothManager.adapter
 
         checkPhy()
-
-        leScanner = bluetoothAdapter.bluetoothLeScanner
 
         startDiscover()
     }
@@ -127,11 +126,11 @@ class SearchActivity : AppCompatActivity() {
 
     private var isDiscovery : Boolean = false
     private lateinit var bluetoothAdapter : BluetoothAdapter
-    private lateinit var leScanner : BluetoothLeScanner
 
     @SuppressLint("MissingPermission")
     private fun scanDevice(enable: Boolean) {
         GlobalScope.launch {
+            val scanner = bluetoothAdapter.bluetoothLeScanner ?: return@launch
             if (enable) {
                 if (bluetoothAdapter.isEnabled) {
                     val settings: ScanSettings = ScanSettings.Builder()
@@ -140,11 +139,11 @@ class SearchActivity : AppCompatActivity() {
                         .build()
                     //                    List<ScanFilter> filters = new ArrayList<ScanFilter>();
                     //                    filters.add(new ScanFilter.Builder().build());
-                    leScanner.startScan(null, settings, leScanCallback)
+                    scanner.startScan(null, settings, leScanCallback)
                 }
             } else {
                 if (bluetoothAdapter.isEnabled) {
-                    leScanner.stopScan(leScanCallback)
+                    scanner.stopScan(leScanCallback)
                 }
             }
         }

@@ -12,6 +12,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentS1Binding
 import com.lepu.lepuble.ble.S1BleInterface
 import com.lepu.lepuble.ble.obj.Er1DataController
 import com.lepu.lepuble.objs.Bluetooth
@@ -20,12 +21,14 @@ import com.lepu.lepuble.viewmodel.MainViewModel
 import com.lepu.lepuble.viewmodel.S1ViewModel
 import com.lepu.lepuble.views.EcgBkg
 import com.lepu.lepuble.views.EcgView
-import kotlinx.android.synthetic.main.fragment_s1.*
 import java.text.SimpleDateFormat
 import kotlin.math.floor
 
 
 class S1Fragment : Fragment() {
+
+    private var _binding: FragmentS1Binding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface: S1BleInterface
 
@@ -98,29 +101,30 @@ class S1Fragment : Fragment() {
 //        }
         bleInterface = S1BleInterface()
         bleInterface.setViewModel(s1Model)
-        addLiveDataObserver()
-        addLiveEventObserver()
     }
 
     override fun onCreateView(
             inflater: LayoutInflater, container: ViewGroup?,
             savedInstanceState: Bundle?
     ): View? {
-        val v = inflater.inflate(R.layout.fragment_s1, container, false)
+        _binding = FragmentS1Binding.inflate(inflater, container, false)
 
         // add view
-        viewEcgBkg = v.findViewById<RelativeLayout>(R.id.ecg_bkg)
-        viewEcgView = v.findViewById<RelativeLayout>(R.id.ecg_view)
+        viewEcgBkg = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg)
+        viewEcgView = binding.root.findViewById<RelativeLayout>(R.id.ecg_view)
 
+        val currentBinding = binding
         viewEcgBkg.post {
-            initEcgView()
+            if (_binding === currentBinding) initEcgView()
         }
 
-        return v
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initView()
     }
 
@@ -168,86 +172,86 @@ class S1Fragment : Fragment() {
         ecgView = EcgView(context)
         viewEcgView.addView(ecgView)
 
-        ecg_view.visibility = View.GONE
+        binding.ecgView.visibility = View.GONE
     }
 
     // Er1ViewModel
     private fun addLiveDataObserver(){
 
-        activityModel.er1DeviceName.observe(this, {
+        activityModel.er1DeviceName.observe(viewLifecycleOwner, {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         })
 
-        s1Model.dataSrc.observe(this, {
+        s1Model.dataSrc.observe(viewLifecycleOwner, {
             if (this::ecgView.isInitialized) {
                 ecgView.setDataSrc(it)
                 ecgView.invalidate()
             }
         })
 
-        s1Model.er1.observe(this, {
-            device_sn.text = "SN：${it.sn}"
+        s1Model.er1.observe(viewLifecycleOwner, {
+            binding.deviceSn.text = "SN：${it.sn}"
         })
 
-        s1Model.connect.observe(this, {
+        s1Model.connect.observe(viewLifecycleOwner, {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
-                ecg_view.visibility = View.VISIBLE
-                battery.visibility = View.VISIBLE
-                battery_left_duration.visibility = View.VISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
+                binding.ecgView.visibility = View.VISIBLE
+                binding.battery.visibility = View.VISIBLE
+                binding.batteryLeftDuration.visibility = View.VISIBLE
                 startWave()
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
-                ecg_view.visibility = View.INVISIBLE
-                battery.visibility = View.INVISIBLE
-                battery_left_duration.visibility = View.INVISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
+                binding.ecgView.visibility = View.INVISIBLE
+                binding.battery.visibility = View.INVISIBLE
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
                 stopWave()
             }
         })
 
-        s1Model.duration.observe(this, {
+        s1Model.duration.observe(viewLifecycleOwner, {
             if (it == 0) {
-                measure_duration.text = "?"
-                start_at.text = "?"
+                binding.measureDuration.text = "?"
+                binding.startAt.text = "?"
             } else {
                 val day = it/60/60/24
                 val hour = it/60/60 % 24
                 val minute = it/60 % 60
 
                 val start = System.currentTimeMillis() - it*1000
-                start_at.text = SimpleDateFormat("yyyy/MM/dd HH:mm").format(start)
+                binding.startAt.text = SimpleDateFormat("yyyy/MM/dd HH:mm").format(start)
                 if (day != 0) {
-                    measure_duration.text = "$day d $hour h $minute min"
+                    binding.measureDuration.text = "$day d $hour h $minute min"
                 } else {
-                    measure_duration.text = "$hour h $minute min"
+                    binding.measureDuration.text = "$hour h $minute min"
                 }
             }
         })
 
-        s1Model.battery.observe(this, {
-            battery.setImageLevel(it)
+        s1Model.battery.observe(viewLifecycleOwner, {
+            binding.battery.setImageLevel(it)
         })
 
-        s1Model.hr.observe(this, {
+        s1Model.hr.observe(viewLifecycleOwner, {
             if (it == 0) {
-                hr.text = "?"
+                binding.hr.text = "?"
             } else {
-                hr.text = it.toString()
+                binding.hr.text = it.toString()
             }
         })
 
-        s1Model.weight.observe(this, {
-            weight.text = it.toString()
+        s1Model.weight.observe(viewLifecycleOwner, {
+            binding.weight.text = it.toString()
         })
-        s1Model.unit.observe(this,{
-            unit.text = it.toString()
+        s1Model.unit.observe(viewLifecycleOwner,{
+            binding.unit.text = it.toString()
         })
-        s1Model.resistance.observe(this, {
-            resistance.text = it.toString()
+        s1Model.resistance.observe(viewLifecycleOwner, {
+            binding.resistance.text = it.toString()
         })
     }
 
@@ -259,7 +263,7 @@ class S1Fragment : Fragment() {
      */
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-                .observe(this, {
+                .observe(viewLifecycleOwner, {
                     connect(it as Bluetooth)
                 })
     }
@@ -272,5 +276,11 @@ class S1Fragment : Fragment() {
 
         @JvmStatic
         fun newInstance() = S1Fragment()
+    }
+
+    override fun onDestroyView() {
+        if (runWave) stopWave()
+        super.onDestroyView()
+        _binding = null
     }
 }
