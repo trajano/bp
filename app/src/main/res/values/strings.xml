@@ -7,8 +7,7 @@
     <string name="bp2_nexus_view_history">View history</string>
     <string name="bp2_nexus_history_count">View history (%1$d)</string>
     <string name="bp2_nexus_history_row">%1$s · User %2$d\n%3$d/%4$d mmHg · Mean %5$d mmHg · Pulse %6$d bpm</string>
-    <string name="permission_bluetooth_location">Allow Nearby devices and Location to continue.</string>
-    <string name="permission_location">Allow Location to continue.</string>
+    <string name="permission_nearby_devices">Allow Nearby devices to continue.</string>
     <string name="permission_open_settings">Open app settings</string>
     <string name="app_name">Lepu Ble</string>
     <string name="app_name_er1">Lepu ER1</string>
