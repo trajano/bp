@@ -100,7 +100,7 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:text="设置SN："
+                        android:text="Set serial number:"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -152,7 +152,7 @@
 
                     <TextView
                         android:id="@+id/emg_wave_title"
-                        android:text="EMG 波形"
+                        android:text="EMG waveform"
                         android:textStyle="bold"
                         android:layout_gravity="center_horizontal"
                         android:layout_width="wrap_content"
@@ -164,14 +164,14 @@
                         android:layout_height="wrap_content">
 
                         <TextView
-                            android:text="A通道"
+                            android:text="Channel A"
                             android:id="@+id/channel_a"
                             android:layout_width="wrap_content"
                             android:layout_margin="5dp"
                             android:layout_height="wrap_content" />
 
                         <TextView
-                            android:text="B通道"
+                            android:text="Channel B"
                             android:id="@+id/channel_b"
                             android:layout_width="wrap_content"
                             android:layout_margin="5dp"
@@ -183,14 +183,14 @@
                         android:layout_height="wrap_content">
 
                         <TextView
-                            android:text="探头脱落"
+                            android:text="Probe detached"
                             android:id="@+id/probe_lead"
                             android:layout_width="wrap_content"
                             android:layout_margin="5dp"
                             android:layout_height="wrap_content" />
 
                         <TextView
-                            android:text="电极片脱落"
+                            android:text="Electrode detached"
                             android:id="@+id/electrode_lead"
                             android:layout_width="wrap_content"
                             android:layout_margin="5dp"
@@ -211,7 +211,7 @@
                     android:layout_height="wrap_content">
 
                     <Button
-                        android:text="开始"
+                        android:text="Start"
                         android:layout_margin="4dp"
                         android:id="@+id/emg_start"
                         android:textColor="@color/colorWhite"
@@ -219,7 +219,7 @@
                         android:layout_height="wrap_content"/>
 
                     <Button
-                        android:text="结束"
+                        android:text="Stop"
                         android:layout_margin="4dp"
                         android:id="@+id/emg_end"
                         android:textColor="@color/colorWhite"
@@ -286,14 +286,14 @@
                             android:textStyle="italic |bold"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="A通道设置"/>
+                            android:text="Channel A settings"/>
 
                         <LinearLayout
                             android:layout_marginVertical="5dp"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="频率"
+                                android:text="Frequency"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -311,7 +311,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="脉宽"
+                                android:text="Pulse width"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -328,7 +328,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="上升时间"
+                                android:text="Rise time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -345,7 +345,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="下降时间"
+                                android:text="Fall time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -362,7 +362,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="刺激时间"
+                                android:text="Stimulation time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -379,7 +379,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="休息时间"
+                                android:text="Rest time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -397,7 +397,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="硬件增益A"
+                                android:text="Channel A hardware gain"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -440,14 +440,14 @@
                             android:textStyle="italic |bold"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="B通道设置"/>
+                            android:text="Channel B settings"/>
 
                         <LinearLayout
                             android:layout_marginVertical="5dp"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="频率"
+                                android:text="Frequency"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -465,7 +465,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="脉宽"
+                                android:text="Pulse width"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -482,7 +482,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="上升时间"
+                                android:text="Rise time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -499,7 +499,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="下降时间"
+                                android:text="Fall time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -516,7 +516,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="刺激时间"
+                                android:text="Stimulation time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -533,7 +533,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="休息时间"
+                                android:text="Rest time"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -550,7 +550,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content">
                             <TextView
-                                android:text="硬件增益B"
+                                android:text="Channel B hardware gain"
                                 android:layout_gravity="start"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -571,14 +571,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
                     <TextView
-                        android:text="A通道刺激"
+                        android:text="Channel A stimulation"
                         android:layout_width="0dp"
                         android:maxLines="1"
                         android:layout_weight="1"
                         android:layout_gravity="center_horizontal"
                         android:layout_height="wrap_content" />
                     <TextView
-                        android:text="B通道刺激"
+                        android:text="Channel B stimulation"
                         android:layout_width="0dp"
                         android:maxLines="1"
                         android:layout_weight="1"
@@ -608,7 +608,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
                     <Button
-                        android:text="A 开始"
+                        android:text="Start A"
                         android:layout_margin="4dp"
                         android:id="@+id/intensity_start_a"
                         android:textColor="@color/colorWhite"
@@ -617,7 +617,7 @@
                         android:layout_height="wrap_content"/>
 
                     <Button
-                        android:text="B 开始"
+                        android:text="Start B"
                         android:layout_margin="4dp"
                         android:id="@+id/intensity_start_b"
                         android:textColor="@color/colorWhite"
@@ -626,7 +626,7 @@
                         android:layout_height="wrap_content"/>
 
                     <Button
-                        android:text="A+B 开始"
+                        android:text="Start A + B"
                         android:layout_margin="4dp"
                         android:id="@+id/intensity_start_ab"
                         android:textColor="@color/colorWhite"
@@ -644,7 +644,7 @@
 
 
                     <Button
-                        android:text="结束"
+                        android:text="Stop"
                         android:layout_margin="4dp"
                         android:id="@+id/intensity_end"
                         android:textColor="@color/colorWhite"
@@ -672,7 +672,7 @@
                 android:layout_height="wrap_content">
                 <Button
                     android:id="@+id/btn1"
-                    android:text="肌肉刺激参数"
+                    android:text="Muscle stimulation settings"
                     android:layout_margin="4dp"
                     android:textColor="@color/colorWhite"
                     android:layout_width="wrap_content"
@@ -680,7 +680,7 @@
 
                 <Button
                     android:id="@+id/btn2"
-                    android:text="刺激强度"
+                    android:text="Stimulation intensity"
                     android:layout_margin="4dp"
                     android:textColor="@color/colorWhite"
                     android:layout_width="wrap_content"
@@ -689,7 +689,7 @@
 
                 <Button
                     android:id="@+id/btn3"
-                    android:text="下位机状态"
+                    android:text="Device status"
                     android:layout_margin="4dp"
                     android:textColor="@color/colorWhite"
                     android:layout_width="wrap_content"

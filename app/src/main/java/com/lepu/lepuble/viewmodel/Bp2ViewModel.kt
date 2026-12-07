@@ -2,9 +2,14 @@ package com.lepu.lepuble.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.lepu.lepuble.ble.Bp2aNexusReading
 import com.lepu.lepuble.ble.obj.LepuDevice
 
 class Bp2ViewModel: ViewModel() {
+    val isNexus = MutableLiveData(false)
+    val nexusSerialNumber = MutableLiveData<String>()
+    val nexusProtocolReady = MutableLiveData(false)
+    internal val nexusHistory = MutableLiveData<List<Bp2aNexusReading>>(emptyList())
 
     val connect: MutableLiveData<Boolean> by lazy {
         MutableLiveData<Boolean>()

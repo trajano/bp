@@ -21,7 +21,7 @@
 
             <Button
                 android:id="@+id/power"
-                android:text="开始按摩"
+                android:text="Start massage"
                 android:textColor="@color/color_white"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -71,7 +71,7 @@
 
             <Button
                 android:id="@+id/mode_1"
-                android:text="活力"
+                android:text="Energize"
                 android:padding="4dp"
                 android:backgroundTint="@color/color_btn_grey"
                 android:textColor="@color/color_white"
@@ -83,7 +83,7 @@
                 android:layout_height="wrap_content" />
             <Button
                 android:id="@+id/mode_2"
-                android:text="动感"
+                android:text="Dynamic"
                 android:padding="4dp"
                 android:backgroundTint="@color/color_btn_grey"
                 android:textColor="@color/color_white"
@@ -95,7 +95,7 @@
                 android:layout_height="wrap_content" />
             <Button
                 android:id="@+id/mode_3"
-                android:text="搏击"
+                android:text="Percussion"
                 android:padding="4dp"
                 android:backgroundTint="@color/color_btn_grey"
                 android:textColor="@color/color_white"
@@ -107,7 +107,7 @@
                 android:layout_height="wrap_content" />
             <Button
                 android:id="@+id/mode_4"
-                android:text="舒缓"
+                android:text="Relax"
                 android:padding="4dp"
                 android:backgroundTint="@color/color_btn_grey"
                 android:textColor="@color/color_white"
@@ -119,7 +119,7 @@
                 android:layout_height="wrap_content" />
             <Button
                 android:id="@+id/mode_5"
-                android:text="自动"
+                android:text="Automatic"
                 android:padding="4dp"
                 android:backgroundTint="@color/color_btn_grey"
                 android:textColor="@color/color_white"
@@ -147,7 +147,7 @@
             android:layout_height="wrap_content">
 
             <TextView
-                android:text="力度调节"
+                android:text="Intensity"
                 android:textSize="18sp"
                 android:textColor="@color/Black"
                 android:layout_width="wrap_content"
@@ -178,7 +178,7 @@
                 android:layout_marginVertical="5dp">
 
                 <TextView
-                    android:text="加热模式"
+                    android:text="Heating mode"
                     android:textSize="18sp"
                     android:textColor="@color/Black"
                     android:layout_width="wrap_content"
@@ -204,7 +204,7 @@
                 android:layout_marginVertical="5dp">
 
                 <TextView
-                    android:text="剩余电量"
+                    android:text="Battery remaining"
                     android:textSize="18sp"
                     android:textColor="@color/Black"
                     android:layout_width="wrap_content"
@@ -230,7 +230,7 @@
                 android:layout_marginVertical="5dp">
 
                 <TextView
-                    android:text="定时时长"
+                    android:text="Timer duration"
                     android:textSize="18sp"
                     android:textColor="@color/Black"
                     android:layout_width="wrap_content"
@@ -240,7 +240,7 @@
 
                 <TextView
                     android:id="@+id/duration_val"
-                    android:text="分钟"
+                    android:text="Minutes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:layout_constraintTop_toTopOf="parent"

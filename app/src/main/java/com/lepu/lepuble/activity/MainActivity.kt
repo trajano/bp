@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
         action_send.setOnClickListener {
             val cmdStr: String = send_cmd.text.toString().trim()
             if ((cmdStr.isEmpty()) or (cmdStr.length % 2 != 0)) {
-                Toast.makeText(this, "命令错误", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Command failed.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             LiveEventBus.get(EventMsgSendCmd).post(cmdStr)

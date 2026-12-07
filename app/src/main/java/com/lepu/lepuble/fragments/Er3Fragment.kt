@@ -507,7 +507,7 @@ class Er3Fragment: Fragment() {
                 battery_left_duration.visibility = View.VISIBLE
 
                 dialog?.dismiss()
-                Toast.makeText(activity, "配对成功", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "Paired successfully.", Toast.LENGTH_SHORT).show()
 //                bleInterface.runRtTask()
             } else {
                 ble_state.setImageResource(R.mipmap.bluetooth_error)
@@ -528,9 +528,9 @@ class Er3Fragment: Fragment() {
 
                 val start = System.currentTimeMillis() - it * 1000
                 if (day != 0) {
-                    measure_duration.text = "$day 天 $hour 小时 $minute 分钟"
+                    measure_duration.text = "$day d $hour h $minute min"
                 } else {
-                    measure_duration.text = "$hour 小时 $minute 分钟"
+                    measure_duration.text = "$hour h $minute min"
                 }
             }
         }
@@ -567,7 +567,7 @@ class Er3Fragment: Fragment() {
                 .observe(this) {
                     connect(it as Bluetooth)
                     dialog = ProgressDialog(activity)
-                    dialog?.setMessage("正在配对")
+                    dialog?.setMessage("Pairing")
                     dialog?.setCancelable(false)
                     dialog?.show()
                 }
@@ -575,9 +575,9 @@ class Er3Fragment: Fragment() {
         LiveEventBus.get(EventMsgConst.EventEr3GetConfig)
             .observe(this) {
                 val msg = when (it as Int) {
-                    0 -> "监护模式"
-                    1 -> "手术模式"
-                    2 -> "ST模式"
+                    0 -> "Monitoring mode"
+                    1 -> "Surgery mode"
+                    2 -> "ST mode"
                     else -> ""
                 }
 

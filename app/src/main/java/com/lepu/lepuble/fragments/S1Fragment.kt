@@ -221,9 +221,9 @@ class S1Fragment : Fragment() {
                 val start = System.currentTimeMillis() - it*1000
                 start_at.text = SimpleDateFormat("yyyy/MM/dd HH:mm").format(start)
                 if (day != 0) {
-                    measure_duration.text = "$day 天 $hour 小时 $minute 分钟"
+                    measure_duration.text = "$day d $hour h $minute min"
                 } else {
-                    measure_duration.text = "$hour 小时 $minute 分钟"
+                    measure_duration.text = "$hour h $minute min"
                 }
             }
         })

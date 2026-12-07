@@ -40,7 +40,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"/>
 
                 <TextView
-                    android:text="返回"
+                    android:text="Back"
                     android:textColor="@color/color_white"
                     android:gravity="center_vertical"
                     android:layout_width="wrap_content"
@@ -56,7 +56,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/colorWhite"
-                android:text="选择设备"
+                android:text="Select device"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:layout_constraintStart_toStartOf="parent"
@@ -66,7 +66,7 @@
 
             <TextView
                 android:id="@+id/refresh"
-                android:text="刷新"
+                android:text="Refresh"
                 android:textColor="@color/colorWhite"
                 android:padding="10dp"
                 android:layout_width="wrap_content"
@@ -83,7 +83,7 @@
         android:id="@+id/connect_note"
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintLeft_toLeftOf="parent"
-        android:text="配对时请将设备和手机保持在1米距离内"
+        android:text="Keep the device within 1 meter of your phone while pairing."
         android:textColor="@color/colorOrange"
         android:textSize="16sp"
         android:layout_margin="4dp"

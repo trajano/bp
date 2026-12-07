@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import androidx.fragment.app.Fragment
+import androidx.appcompat.app.AlertDialog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -35,10 +36,14 @@ import kotlinx.android.synthetic.main.fragment_bp2.battery
 import kotlinx.android.synthetic.main.fragment_bp2.battery_left_duration
 import kotlinx.android.synthetic.main.fragment_bp2.ble_state
 import kotlinx.android.synthetic.main.fragment_bp2.device_sn
+import kotlinx.android.synthetic.main.fragment_bp2.download_file
 import kotlinx.android.synthetic.main.fragment_bp2.get_rt_data
 import kotlinx.android.synthetic.main.fragment_bp2.tv_pr
 import kotlinx.android.synthetic.main.fragment_o2.*
 import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.floor
 
 
@@ -135,12 +140,40 @@ class Bp2Fragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initView()
+        model.isNexus.observe(viewLifecycleOwner) { isNexus ->
+            get_file_list.setText(if (isNexus) R.string.bp2_nexus_read_history else R.string.download_files)
+            get_file_list.isEnabled = !isNexus || model.nexusProtocolReady.value == true
+            download_file.setText(if (isNexus) R.string.bp2_nexus_view_history else R.string.download_file)
+            download_file.isEnabled = !isNexus || !model.nexusHistory.value.isNullOrEmpty()
+            get_rt_data.isEnabled = !isNexus
+        }
+        model.nexusSerialNumber.observe(viewLifecycleOwner) {
+            if (it.isNotEmpty() && model.isNexus.value == true) {
+                device_sn.text = getString(R.string.bp2_serial_number, it)
+            }
+        }
+        model.nexusProtocolReady.observe(viewLifecycleOwner) {
+            if (model.isNexus.value == true) {
+                get_file_list.isEnabled = it
+                if (it) status.setText(R.string.bp2_nexus_protocol_ready)
+            }
+        }
+        model.nexusHistory.observe(viewLifecycleOwner) { readings ->
+            if (model.isNexus.value == true) {
+                download_file.isEnabled = readings.isNotEmpty()
+                download_file.text = if (readings.isEmpty()) getString(R.string.bp2_nexus_view_history)
+                else getString(R.string.bp2_nexus_history_count, readings.size)
+            }
+        }
     }
 
     @ExperimentalUnsignedTypes
     private fun initView() {
         get_file_list.setOnClickListener {
             bleInterface.getFileList()
+        }
+        download_file.setOnClickListener {
+            if (model.isNexus.value == true) showNexusHistory()
         }
 
         /**
@@ -160,6 +193,23 @@ class Bp2Fragment : Fragment() {
             bleInterface.runRtTask()
             startWave()
         }
+    }
+
+    private fun showNexusHistory() {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).apply {
+            // The monitor stores local clock time with no zone offset.
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+        val epoch2010 = 1_262_304_000L
+        val rows = model.nexusHistory.value.orEmpty().sortedByDescending { it.secondsSince2010 }.map {
+            val date = dateFormat.format(Date((epoch2010 + it.secondsSince2010) * 1000))
+            getString(R.string.bp2_nexus_history_row, date, it.userSlot, it.systolic, it.diastolic, it.mean, it.pulse)
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.bp2_nexus_view_history)
+            .setItems(rows.toTypedArray(), null)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun initEcgView() {
@@ -212,10 +262,18 @@ class Bp2Fragment : Fragment() {
         model.connect.observe(this, {
             if (it) {
                 ble_state.setImageResource(R.mipmap.bluetooth_ok)
-                ecg_view.visibility = View.VISIBLE
-                battery.visibility = View.VISIBLE
-                battery_left_duration.visibility = View.VISIBLE
+                if (model.isNexus.value == true) {
+                    status.setText(
+                        if (model.nexusProtocolReady.value == true) R.string.bp2_nexus_protocol_ready
+                        else R.string.bp2_nexus_connected
+                    )
+                } else {
+                    ecg_view.visibility = View.VISIBLE
+                    battery.visibility = View.VISIBLE
+                    battery_left_duration.visibility = View.VISIBLE
+                }
             } else {
+                if (model.isNexus.value == true) status.setText(R.string.bp2_nexus_disconnected)
                 ble_state.setImageResource(R.mipmap.bluetooth_error)
                 ecg_view.visibility = View.INVISIBLE
                 battery.visibility = View.INVISIBLE
