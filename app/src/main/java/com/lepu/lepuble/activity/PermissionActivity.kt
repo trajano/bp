@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -21,20 +20,10 @@ import com.lepu.lepuble.vals.curModel
 class PermissionActivity : AppCompatActivity() {
 
     private val permissionRequestCode = 521
-    private val requiredPermissions: Array<String>
-        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            arrayOf(
-                Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        } else {
-            arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        }
+    private val requiredPermissions = arrayOf(
+        Manifest.permission.BLUETOOTH_SCAN,
+        Manifest.permission.BLUETOOTH_CONNECT
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,10 +90,7 @@ class PermissionActivity : AppCompatActivity() {
 
     private fun showPermissionExplanation() {
         val message = findViewById<TextView>(R.id.permission_explanation)
-        message.setText(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.string.permission_bluetooth_location
-            else R.string.permission_location
-        )
+        message.setText(R.string.permission_nearby_devices)
         message.visibility = View.VISIBLE
         findViewById<Button>(R.id.permission_settings).visibility = View.VISIBLE
     }
