@@ -2,7 +2,7 @@ package com.lepu.lepuble.ble.obj
 
 import android.os.Parcelable
 import com.lepu.lepuble.utils.toUInt
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 @ExperimentalUnsignedTypes
 @Parcelize
@@ -25,7 +25,7 @@ class LepuDevice constructor(var bytes: ByteArray) : Parcelable {
     // reserve 4
 
     init {
-        hwV = bytes[0].toChar()
+        hwV = bytes[0].toInt().toChar()
         fwV = "${bytes[4].toUInt()}.${bytes[3].toUInt()}.${bytes[2].toUInt()}.${bytes[1].toUInt()}"
         btlV = "${bytes[8].toUInt()}.${bytes[7].toUInt()}.${bytes[6].toUInt()}.${bytes[5].toUInt()}"
         branchCode = String(bytes.copyOfRange(9, 17))

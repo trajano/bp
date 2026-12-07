@@ -4,7 +4,7 @@ import android.os.Parcelable
 import com.lepu.lepuble.ble.obj.Er1DataController
 import com.lepu.lepuble.utils.ByteUtils
 import com.lepu.lepuble.utils.toUInt
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import java.util.*
 
 object Er1BleResponse {

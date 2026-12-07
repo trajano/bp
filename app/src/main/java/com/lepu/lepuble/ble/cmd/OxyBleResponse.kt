@@ -4,7 +4,7 @@ import android.os.Parcelable
 import com.blankj.utilcode.util.LogUtils
 import com.lepu.lepuble.utils.ByteUtils
 import com.lepu.lepuble.utils.toUInt
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import org.json.JSONObject
 
 class OxyBleResponse{

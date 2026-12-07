@@ -13,6 +13,7 @@ import com.blankj.utilcode.util.LogUtils
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.BuildConfig
+import com.lepu.lepuble.databinding.ActivityMainBinding
 import com.lepu.lepuble.R
 import com.lepu.lepuble.ble.BleLogs
 import com.lepu.lepuble.fragments.*
@@ -25,9 +26,6 @@ import com.lepu.lepuble.vals.EventMsgConst.EventMsgSendCmd
 import com.lepu.lepuble.vals.curModel
 import com.lepu.lepuble.viewmodel.MainViewModel
 import com.lepu.lepuble.views.LogAdapter
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_main.toolbar_title
-import kotlinx.android.synthetic.main.activity_search.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -36,6 +34,8 @@ import java.util.*
 import kotlin.collections.ArrayList
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
 
     private val mainModel : MainViewModel by viewModels()
 
@@ -48,7 +48,8 @@ class MainActivity : AppCompatActivity() {
     lateinit var logAdapter: LogAdapter
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         initUI()
         observeLiveEventObserver()
@@ -56,13 +57,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun initUI() {
-        toolbar_title.text = BuildConfig.FLAVOR.toUpperCase(Locale.ROOT)
-        connect.setOnClickListener {
+        binding.toolbarTitle.text = BuildConfig.FLAVOR.uppercase(Locale.ROOT)
+        binding.connect.setOnClickListener {
             val i = Intent(this, SearchActivity::class.java)
             startActivity(i)
         }
 
-          val behavior = BottomSheetBehavior.from(btm_sheet)
+          val behavior = BottomSheetBehavior.from(binding.btmSheet)
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 when(newState) {
@@ -89,18 +90,18 @@ class MainActivity : AppCompatActivity() {
 
         })
 
-        clear.setOnClickListener {
+        binding.clear.setOnClickListener {
             totalSend = 0
             totalReceive = 0
             logItems.clear()
 
             logAdapter.notifyDataSetChanged()
-            send.text =  "SEND: $totalSend"
-            receive.text = "RECEIVE: $totalReceive"
+            binding.send.text =  "SEND: $totalSend"
+            binding.receive.text = "RECEIVE: $totalReceive"
         }
 
-        action_send.setOnClickListener {
-            val cmdStr: String = send_cmd.text.toString().trim()
+        binding.actionSend.setOnClickListener {
+            val cmdStr: String = binding.sendCmd.text.toString().trim()
             if ((cmdStr.isEmpty()) or (cmdStr.length % 2 != 0)) {
                 Toast.makeText(this, "Command failed.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -108,9 +109,9 @@ class MainActivity : AppCompatActivity() {
             LiveEventBus.get(EventMsgSendCmd).post(cmdStr)
         }
 
-        logs.layoutManager = LinearLayoutManager(this)
+        binding.logs.layoutManager = LinearLayoutManager(this)
         logAdapter = LogAdapter(this, logItems)
-        logs.adapter = logAdapter
+        binding.logs.adapter = logAdapter
 //        logAdapter = LogAdapter(BleLogs.logs.toTypedArray())
 //        logs.adapter = logAdapter
 //        updateLogs()
@@ -194,11 +195,11 @@ class MainActivity : AppCompatActivity() {
 
             if (item.type == BleLogItem.SEND) {
                 totalSend += item.content.size
-                send.text = "SEND: $totalSend"
+                binding.send.text = "SEND: $totalSend"
             }
             if (item.type == BleLogItem.RECEIVE) {
                 totalReceive += item.content.size
-                receive.text = "RECEIVE: $totalReceive"
+                binding.receive.text = "RECEIVE: $totalReceive"
             }
         }
 
@@ -210,7 +211,7 @@ class MainActivity : AppCompatActivity() {
                 if (it == 2) {
                     pkgRec++
                 }
-                pkgs.text = "PKG: ${pkgSend}/${pkgRec}"
+                binding.pkgs.text = "PKG: ${pkgSend}/${pkgRec}"
             }
         }
     }

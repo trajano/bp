@@ -13,6 +13,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentEr1Binding
 import com.lepu.lepuble.ble.Er1BleInterface
 import com.lepu.lepuble.ble.obj.Er1DataController
 import com.lepu.lepuble.objs.Bluetooth
@@ -22,18 +23,13 @@ import com.lepu.lepuble.viewmodel.Er1ViewModel
 import com.lepu.lepuble.viewmodel.MainViewModel
 import com.lepu.lepuble.views.EcgBkg
 import com.lepu.lepuble.views.EcgView
-import kotlinx.android.synthetic.main.fragment_er1.*
-import kotlinx.android.synthetic.main.fragment_er1.battery
-import kotlinx.android.synthetic.main.fragment_er1.battery_left_duration
-import kotlinx.android.synthetic.main.fragment_er1.ble_state
-import kotlinx.android.synthetic.main.fragment_er1.device_sn
-import kotlinx.android.synthetic.main.fragment_er1.get_rt_data
-import kotlinx.android.synthetic.main.fragment_er1.speed
-import kotlinx.android.synthetic.main.fragment_o2.*
 import java.text.SimpleDateFormat
 import kotlin.math.floor
 
 class Er1Fragment : Fragment() {
+
+    private var _binding: FragmentEr1Binding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface: Er1BleInterface
 
@@ -106,35 +102,36 @@ class Er1Fragment : Fragment() {
 //        }
         bleInterface = Er1BleInterface()
         bleInterface.setViewModel(model)
-        addLiveDataObserver()
-        addLiveEventObserver()
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val v = inflater.inflate(R.layout.fragment_er1, container, false)
+        _binding = FragmentEr1Binding.inflate(inflater, container, false)
 
         // add view
-        viewEcgBkg = v.findViewById<RelativeLayout>(R.id.ecg_bkg)
-        viewEcgView = v.findViewById<RelativeLayout>(R.id.ecg_view)
+        viewEcgBkg = binding.root.findViewById<RelativeLayout>(R.id.ecg_bkg)
+        viewEcgView = binding.root.findViewById<RelativeLayout>(R.id.ecg_view)
 
+        val currentBinding = binding
         viewEcgBkg.post {
-            initEcgView()
+            if (_binding === currentBinding) initEcgView()
         }
 
-        return v
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initView()
     }
 
     @ExperimentalUnsignedTypes
     private fun initView() {
-        get_file_list.setOnClickListener {
+        binding.getFileList.setOnClickListener {
             bleInterface.getFileList()
         }
 
@@ -152,16 +149,16 @@ class Er1Fragment : Fragment() {
 //
 //        }
 
-        get_rt_data.setOnClickListener {
+        binding.getRtData.setOnClickListener {
             bleInterface.runRtTask()
             startWave()
         }
 
-        download_all.setOnClickListener {
+        binding.downloadAll.setOnClickListener {
             bleInterface.downloadFileListFile()
         }
 
-        get_rri.setOnClickListener {
+        binding.getRri.setOnClickListener {
             bleInterface.runRtRriTask()
         }
     }
@@ -185,87 +182,87 @@ class Er1Fragment : Fragment() {
         ecgView = EcgView(context)
         viewEcgView.addView(ecgView)
 
-        ecg_view.visibility = View.GONE
+        binding.ecgView.visibility = View.GONE
     }
 
     // Er1ViewModel
     private fun addLiveDataObserver(){
 
-        activityModel.er1DeviceName.observe(this, {
+        activityModel.er1DeviceName.observe(viewLifecycleOwner, {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         })
 
-        model.dataSrc.observe(this, {
+        model.dataSrc.observe(viewLifecycleOwner, {
             if (this::ecgView.isInitialized) {
                 ecgView.setDataSrc(it)
                 ecgView.invalidate()
             }
         })
 
-        model.er1.observe(this, {
-            device_sn.text = "SN：${it.sn}"
+        model.er1.observe(viewLifecycleOwner, {
+            binding.deviceSn.text = "SN：${it.sn}"
         })
 
-        model.connect.observe(this, {
+        model.connect.observe(viewLifecycleOwner, {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
-                ecg_view.visibility = View.VISIBLE
-                battery.visibility = View.VISIBLE
-                battery_left_duration.visibility = View.VISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
+                binding.ecgView.visibility = View.VISIBLE
+                binding.battery.visibility = View.VISIBLE
+                binding.batteryLeftDuration.visibility = View.VISIBLE
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
-                ecg_view.visibility = View.INVISIBLE
-                battery.visibility = View.INVISIBLE
-                battery_left_duration.visibility = View.INVISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
+                binding.ecgView.visibility = View.INVISIBLE
+                binding.battery.visibility = View.INVISIBLE
+                binding.batteryLeftDuration.visibility = View.INVISIBLE
                 stopWave()
             }
         })
 
-        model.duration.observe(this, {
+        model.duration.observe(viewLifecycleOwner, {
             if (it == 0) {
-                measure_duration.text = "?"
-                start_at.text = "?"
+                binding.measureDuration.text = "?"
+                binding.startAt.text = "?"
             } else {
                 val day = it/60/60/24
                 val hour = it/60/60 % 24
                 val minute = it/60 % 60
 
                 val start = System.currentTimeMillis() - it*1000
-                start_at.text = SimpleDateFormat("yyyy/MM/dd HH:mm").format(start)
+                binding.startAt.text = SimpleDateFormat("yyyy/MM/dd HH:mm").format(start)
                 if (day != 0) {
-                    measure_duration.text = "$day d $hour h $minute min"
+                    binding.measureDuration.text = "$day d $hour h $minute min"
                 } else {
-                    measure_duration.text = "$hour h $minute min"
+                    binding.measureDuration.text = "$hour h $minute min"
                 }
             }
         })
 
-        model.battery.observe(this, {
-            battery.setImageLevel(it)
+        model.battery.observe(viewLifecycleOwner, {
+            binding.battery.setImageLevel(it)
         })
 
-        model.hr.observe(this, {
+        model.hr.observe(viewLifecycleOwner, {
             if (it == 0) {
-                hr.text = "?"
+                binding.hr.text = "?"
             } else {
-                hr.text = it.toString()
+                binding.hr.text = it.toString()
             }
         })
 
-        model.speed.observe(this, {
-            speed.text = "$it kb/s"
+        model.speed.observe(viewLifecycleOwner, {
+            binding.speed.text = "$it kb/s"
         })
 
-        model.acceleration.observe(this, {
-            axis_value.text = it
+        model.acceleration.observe(viewLifecycleOwner, {
+            binding.axisValue.text = it
         })
 
-        model.rris.observe(this, {
-            rris.text = it
+        model.rris.observe(viewLifecycleOwner, {
+            binding.rris.text = it
         })
     }
 
@@ -277,17 +274,17 @@ class Er1Fragment : Fragment() {
      */
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-                .observe(this, {
+                .observe(viewLifecycleOwner, {
                     connect(it as Bluetooth)
                 })
 
         LiveEventBus.get(EventMsgConst.EventCommonMsg)
-            .observe(this, {
-                download_progress.text = it as String
+            .observe(viewLifecycleOwner, {
+                binding.downloadProgress.text = it as String
             })
 
         LiveEventBus.get(EventMsgConst.EventMsgSendCmd)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 bleInterface.sendCmd(HexString.hexToBytes(it as String))
             })
     }
@@ -301,5 +298,11 @@ class Er1Fragment : Fragment() {
 
         @JvmStatic
         fun newInstance() = Er1Fragment()
+    }
+
+    override fun onDestroyView() {
+        if (runWave) stopWave()
+        super.onDestroyView()
+        _binding = null
     }
 }

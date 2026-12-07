@@ -18,6 +18,7 @@ import com.bigkoo.pickerview.builder.OptionsPickerBuilder
 import com.blankj.utilcode.util.LogUtils
 import com.jeremyliao.liveeventbus.LiveEventBus
 import com.lepu.lepuble.R
+import com.lepu.lepuble.databinding.FragmentAm300bBinding
 import com.lepu.lepuble.ble.Am300bBleInterface
 import com.lepu.lepuble.ble.cmd.Am300Obj
 import com.lepu.lepuble.ble.cmd.AmResponse
@@ -26,11 +27,13 @@ import com.lepu.lepuble.utils.HexString
 import com.lepu.lepuble.vals.EventMsgConst
 import com.lepu.lepuble.viewmodel.Am300bViewModel
 import com.lepu.lepuble.viewmodel.MainViewModel
-import kotlinx.android.synthetic.main.fragment_am300b.*
 import java.util.*
 import kotlin.concurrent.schedule
 
 class Am300bFragment : Fragment() {
+
+    private var _binding: FragmentAm300bBinding? = null
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bleInterface: Am300bBleInterface
 
@@ -41,8 +44,6 @@ class Am300bFragment : Fragment() {
         super.onCreate(savedInstanceState)
         bleInterface = Am300bBleInterface()
         bleInterface.setViewModel(model)
-        addLiveDataObserver()
-        addLiveEventObserver()
 
         initParams()
     }
@@ -52,17 +53,20 @@ class Am300bFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_am300b, container, false)
+        _binding = FragmentAm300bBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        addLiveDataObserver()
+        addLiveEventObserver()
         initView()
     }
 
     private fun initView() {
-        set_sn.setOnClickListener {
-            val sn = et_sn.text.toString()
+        binding.setSn.setOnClickListener {
+            val sn = binding.etSn.text.toString()
             if (sn.length != 4) {
                 Toast.makeText(activity, "Enter a valid serial number.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -71,14 +75,14 @@ class Am300bFragment : Fragment() {
             bleInterface.setSn(sn)
         }
 
-        emg_start.setOnClickListener {
+        binding.emgStart.setOnClickListener {
             bleInterface.startEmg()
         }
-        emg_end.setOnClickListener {
+        binding.emgEnd.setOnClickListener {
             bleInterface.endEmg()
         }
 
-        check_ab.setOnCheckedChangeListener { buttonView, isChecked ->
+        binding.checkAb.setOnCheckedChangeListener { buttonView, isChecked ->
             model.is_ab.value = isChecked
 
             if (isChecked) {
@@ -94,7 +98,7 @@ class Am300bFragment : Fragment() {
 
         }
 
-        sp_a_freq.setOnClickListener {
+        binding.spAFreq.setOnClickListener {
             val list = (1 .. 120).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.frequency_a.value = list[options1]
@@ -108,7 +112,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_b_freq.setOnClickListener {
+        binding.spBFreq.setOnClickListener {
             val list = (1 .. 120).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.frequency_b.value = list[options1]
@@ -123,7 +127,7 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        sp_a_bandwidth.setOnClickListener {
+        binding.spABandwidth.setOnClickListener {
             val list = (50 .. 450).step(50).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.bandwidth_a.value = list[options1]
@@ -137,7 +141,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_b_bandwidth.setOnClickListener {
+        binding.spBBandwidth.setOnClickListener {
             val list = (50 .. 450).step(50).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.bandwidth_b.value = list[options1]
@@ -152,7 +156,7 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        sp_a_raise.setOnClickListener {
+        binding.spARaise.setOnClickListener {
             val list = mutableListOf<Float>()
             for (i in 0 .. 180) {
                 list.add(i/10.0f)
@@ -170,7 +174,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_b_raise.setOnClickListener {
+        binding.spBRaise.setOnClickListener {
             val list = mutableListOf<Float>()
             for (i in 0 .. 180) {
                 list.add(i/10.0f)
@@ -189,7 +193,7 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        sp_a_fall.setOnClickListener {
+        binding.spAFall.setOnClickListener {
             val list = mutableListOf<Float>()
             for (i in 0 .. 180) {
                 list.add(i/10.0f)
@@ -207,7 +211,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_b_fall.setOnClickListener {
+        binding.spBFall.setOnClickListener {
             val list = mutableListOf<Float>()
             for (i in 0 .. 180) {
                 list.add(i/10.0f)
@@ -226,7 +230,7 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        sp_a_duration.setOnClickListener {
+        binding.spADuration.setOnClickListener {
             val list = (0 .. 60).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.duration_a.value = list[options1]
@@ -240,7 +244,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_b_duration.setOnClickListener {
+        binding.spBDuration.setOnClickListener {
             val list = (0 .. 60).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.duration_b.value = list[options1]
@@ -255,7 +259,7 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        sp_a_reset.setOnClickListener {
+        binding.spAReset.setOnClickListener {
             val list = (0 .. 60).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.rest_a.value = list[options1]
@@ -269,7 +273,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_b_reset.setOnClickListener {
+        binding.spBReset.setOnClickListener {
             val list = (0 .. 60).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.rest_b.value = list[options1]
@@ -284,7 +288,7 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        sp_intensity_a.setOnClickListener {
+        binding.spIntensityA.setOnClickListener {
             val list = (0 .. 90).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.channelA.value = list[options1]
@@ -293,7 +297,7 @@ class Am300bFragment : Fragment() {
             picker.setPicker(list)
             picker.show()
         }
-        sp_intensity_b.setOnClickListener {
+        binding.spIntensityB.setOnClickListener {
             val list = (0 .. 90).toMutableList()
             val picker = OptionsPickerBuilder(this.activity) {options1, options2, options3, v ->
                 model.channelB.value = list[options1]
@@ -303,14 +307,14 @@ class Am300bFragment : Fragment() {
             picker.show()
         }
 
-        intensity_start_a.setOnClickListener {
+        binding.intensityStartA.setOnClickListener {
 //            if (model.is_ab.value!!) {
 //                bleInterface.startIntensity(3)
 //            } else {
                 bleInterface.startIntensity(1)
 //            }
         }
-        intensity_start_b.setOnClickListener {
+        binding.intensityStartB.setOnClickListener {
 //            if (model.is_ab.value!!) {
 //                bleInterface.startIntensity(3)
 //            } else {
@@ -318,36 +322,36 @@ class Am300bFragment : Fragment() {
 //            }
         }
 
-        intensity_start_ab.setOnClickListener {
+        binding.intensityStartAb.setOnClickListener {
             bleInterface.startIntensity(3)
         }
 
-        intensity_end.setOnClickListener {
+        binding.intensityEnd.setOnClickListener {
             bleInterface.endIntensity(model.channel.value!!)
         }
 
-        btn1.setOnClickListener {
+        binding.btn1.setOnClickListener {
             bleInterface.queryParam()
         }
-        btn2.setOnClickListener {
+        binding.btn2.setOnClickListener {
             bleInterface.queryIntensity()
         }
-        btn3.setOnClickListener {
+        binding.btn3.setOnClickListener {
             bleInterface.queryWorkingStatus()
         }
         
-        et_a_hwGain.setOnEditorActionListener { v, actionId, event ->
+        binding.etAHwGain.setOnEditorActionListener { v, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                val g = et_a_hwGain.text.toString().toInt()
+                val g = binding.etAHwGain.text.toString().toInt()
                 bleInterface.setHwGain(g, 1)
                 LogUtils.d("set HW Gain: $g, channel A")
             }
             false
         }
 
-        et_b_hwGain.setOnEditorActionListener { v, actionId, event ->
+        binding.etBHwGain.setOnEditorActionListener { v, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                val g = et_b_hwGain.text.toString().toInt()
+                val g = binding.etBHwGain.text.toString().toInt()
                 bleInterface.setHwGain(g, 2)
                 LogUtils.d("set HW Gain: $g, channel B")
             }
@@ -413,32 +417,32 @@ class Am300bFragment : Fragment() {
     }
 
     private fun addLiveDataObserver() {
-        model.sn.observe(this, {
+        model.sn.observe(viewLifecycleOwner, {
             if (it == null) {
-                device_sn.text = "no bind device"
+                binding.deviceSn.text = "no bind device"
             } else {
-                device_sn.text = it
+                binding.deviceSn.text = it
             }
         })
-        model.version.observe(this, {
-            version.text = it
+        model.version.observe(viewLifecycleOwner, {
+            binding.version.text = it
         })
-        model.battery.observe(this, {
-            battery.setImageLevel(it)
-            battery_level.text = "${it}%"
+        model.battery.observe(viewLifecycleOwner, {
+            binding.battery.setImageLevel(it)
+            binding.batteryLevel.text = "${it}%"
         })
 
-        model.connect.observe(this, {
+        model.connect.observe(viewLifecycleOwner, {
             if (it) {
-                ble_state.setImageResource(R.mipmap.bluetooth_ok)
-                battery.visibility = View.VISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_ok)
+                binding.battery.visibility = View.VISIBLE
             } else {
-                ble_state.setImageResource(R.mipmap.bluetooth_error)
-                battery.visibility = View.INVISIBLE
+                binding.bleState.setImageResource(R.mipmap.bluetooth_error)
+                binding.battery.visibility = View.INVISIBLE
             }
         })
 
-        model.emgState.observe(this, {
+        model.emgState.observe(viewLifecycleOwner, {
             if (it) {
                 Toast.makeText(context, "EMG streaming started.", Toast.LENGTH_SHORT).show()
             } else {
@@ -446,12 +450,12 @@ class Am300bFragment : Fragment() {
             }
         })
 
-        model.emgPkg.observe(this, {
-            channel_a.text = "A: ${it.a}"
-            channel_b.text = "B: ${it.b}"
+        model.emgPkg.observe(viewLifecycleOwner, {
+            binding.channelA.text = "A: ${it.a}"
+            binding.channelB.text = "B: ${it.b}"
         })
 //
-        model.emgLead.observe(this, {
+        model.emgLead.observe(viewLifecycleOwner, {
 //            if (it.electrode_lead) {
 //                electrode_lead.visibility = View.INVISIBLE
 //            } else {
@@ -464,7 +468,7 @@ class Am300bFragment : Fragment() {
 //                probe_lead.visibility = View.VISIBLE
 //            }
 
-            electrode_lead.text = if (it.electrode1) {
+            binding.electrodeLead.text = if (it.electrode1) {
                 ""
             } else {
                 "Electrode 1 detached"
@@ -477,68 +481,68 @@ class Am300bFragment : Fragment() {
             if (!it.probeB) {
                 probe += "Channel B detached"
             }
-            probe_lead.text = probe
+            binding.probeLead.text = probe
         })
 
-//        model.channel.observe(this, {
+//        model.channel.observe(viewLifecycleOwner, {
 //            val list = listOf<String>("A 通道", "B 通道", "A+B 通道")
 //            sp_channel.text = list[it-1]
 //        })
 
-        model.frequency_a.observe(this, {
-            sp_a_freq.text = "$it Hz"
+        model.frequency_a.observe(viewLifecycleOwner, {
+            binding.spAFreq.text = "$it Hz"
         })
-        model.bandwidth_a.observe(this, {
-            sp_a_bandwidth.text = "$it us"
+        model.bandwidth_a.observe(viewLifecycleOwner, {
+            binding.spABandwidth.text = "$it us"
         })
-        model.raise_a.observe(this, {
-            sp_a_raise.text = "$it s"
+        model.raise_a.observe(viewLifecycleOwner, {
+            binding.spARaise.text = "$it s"
         })
-        model.fall_a.observe(this, {
-            sp_a_fall.text = "$it s"
+        model.fall_a.observe(viewLifecycleOwner, {
+            binding.spAFall.text = "$it s"
         })
-        model.duration_a.observe(this, {
-            sp_a_duration.text = "$it s"
+        model.duration_a.observe(viewLifecycleOwner, {
+            binding.spADuration.text = "$it s"
         })
-        model.rest_a.observe(this, {
-            sp_a_reset.text = "$it s"
+        model.rest_a.observe(viewLifecycleOwner, {
+            binding.spAReset.text = "$it s"
         })
 
-        model.frequency_b.observe(this, {
-            sp_b_freq.text = "$it Hz"
+        model.frequency_b.observe(viewLifecycleOwner, {
+            binding.spBFreq.text = "$it Hz"
         })
-        model.bandwidth_b.observe(this, {
-            sp_b_bandwidth.text = "$it us"
+        model.bandwidth_b.observe(viewLifecycleOwner, {
+            binding.spBBandwidth.text = "$it us"
         })
-        model.raise_b.observe(this, {
-            sp_b_raise.text = "$it s"
+        model.raise_b.observe(viewLifecycleOwner, {
+            binding.spBRaise.text = "$it s"
         })
-        model.fall_b.observe(this, {
-            sp_b_fall.text = "$it s"
+        model.fall_b.observe(viewLifecycleOwner, {
+            binding.spBFall.text = "$it s"
         })
-        model.duration_b.observe(this, {
-            sp_b_duration.text = "$it s"
+        model.duration_b.observe(viewLifecycleOwner, {
+            binding.spBDuration.text = "$it s"
         })
-        model.rest_b.observe(this, {
-            sp_b_reset.text = "$it s"
+        model.rest_b.observe(viewLifecycleOwner, {
+            binding.spBReset.text = "$it s"
         })
-        model.channelA.observe(this, {
-            sp_intensity_a.text = "$it mA"
+        model.channelA.observe(viewLifecycleOwner, {
+            binding.spIntensityA.text = "$it mA"
         })
-        model.channelB.observe(this, {
-            sp_intensity_b.text = "$it mA"
+        model.channelB.observe(viewLifecycleOwner, {
+            binding.spIntensityB.text = "$it mA"
         })
     }
 
 
     private fun addLiveEventObserver() {
         LiveEventBus.get(EventMsgConst.EventDeviceChoosen)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 connect(it as Bluetooth)
             })
 
         LiveEventBus.get(EventMsgConst.EventMsgSendCmd)
-            .observe(this, {
+            .observe(viewLifecycleOwner, {
                 bleInterface.sendCmd(HexString.hexToBytes(it as String))
             })
     }
@@ -551,5 +555,10 @@ class Am300bFragment : Fragment() {
     companion object {
         @JvmStatic
         fun newInstance() = Am300bFragment()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

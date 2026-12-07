@@ -7,7 +7,7 @@ import com.lepu.lepuble.utils.ByteUtils
 import com.lepu.lepuble.utils.ByteUtils.bytes2UIntBig
 import com.lepu.lepuble.utils.toHex
 import com.lepu.lepuble.utils.toUInt
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import kotlin.experimental.and
 import kotlin.math.pow
 

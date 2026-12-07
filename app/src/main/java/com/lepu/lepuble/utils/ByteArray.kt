@@ -60,7 +60,7 @@ fun toUInt(byte: Byte): Int {
 fun toString(bytes: ByteArray): String {
     var str = ""
     for (byte in bytes) {
-        str += byte.toChar()
+        str += byte.toInt().toChar()
     }
 
     return str
