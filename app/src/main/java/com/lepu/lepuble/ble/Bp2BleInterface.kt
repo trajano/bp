@@ -38,6 +38,8 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
     }
 
     lateinit var manager: LepuBleManager
+    private var nexusManager: Bp2aNexusBleManager? = null
+    private var historyDeviceAddress: String? = null
 
     lateinit var mydevice: BluetoothDevice
 
@@ -74,8 +76,41 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
 
         this.context = context
         LogUtils.d("try connect: ${device.name}")
-        manager = LepuBleManager(context)
         mydevice = device
+        val isNexus = device.name?.startsWith("BP2A Nexus", ignoreCase = true) == true
+        model.isNexus.value = isNexus
+        if (isNexus) {
+            if (historyDeviceAddress != device.address) {
+                model.nexusHistory.value = emptyList()
+                historyDeviceAddress = device.address
+            }
+            model.nexusSerialNumber.value = ""
+            val nexus = Bp2aNexusBleManager(
+                context.applicationContext,
+                onSerialNumber = { model.nexusSerialNumber.value = it },
+                onProtocolReady = {
+                    model.nexusProtocolReady.value = it
+                    if (it) {
+                        android.util.Log.i("Bp2aNexus", "Nexus protocol login completed")
+                        nexusManager?.readHistory()
+                    }
+                },
+                onReading = { reading ->
+                    model.sys.value = reading.systolic
+                    model.dia.value = reading.diastolic
+                    model.mean.value = reading.mean
+                    model.pr.value = reading.pulse
+                    val history = model.nexusHistory.value.orEmpty()
+                    if (reading !in history) model.nexusHistory.value = history + reading
+                }
+            )
+            nexusManager = nexus
+            nexus.setConnectionObserver(this)
+            nexus.connect(device).timeout(10000).enqueue()
+            return
+        }
+        nexusManager = null
+        manager = LepuBleManager(context)
         manager.setConnectionObserver(this)
         manager.setNotifyListener(this)
         manager.connect(device)
@@ -91,6 +126,10 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
     }
 
     public fun disconnect() {
+        nexusManager?.let {
+            it.disconnect().enqueue()
+            return
+        }
         manager.disconnect()
         manager.close()
 
@@ -115,6 +154,7 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
      * run real-time task
      */
     public fun runRtTask() {
+        if (model.isNexus.value == true) return
         rtHandler.postDelayed(RtTask(), 200)
     }
 
@@ -127,6 +167,10 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
      * get file list
      */
     public fun getFileList() {
+        if (model.isNexus.value == true) {
+            nexusManager?.readHistory()
+            return
+        }
         sendCmd(UniversalBleCmd.getFileList())
     }
 
@@ -181,7 +225,7 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
 
 
     public fun sendCmd(bs: ByteArray) {
-        if (!state) {
+        if (!state || model.isNexus.value == true) {
             return
         }
         manager.sendCmd(bs)
@@ -362,6 +406,7 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
 
 
     override fun onDeviceConnected(device: BluetoothDevice) {
+        if (model.isNexus.value == true) return
         state = true
         model.connect.value = state
         LogUtils.d(mydevice.name)
@@ -379,6 +424,8 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
 
     @SuppressLint("MissingPermission")
     override fun onDeviceDisconnected(device: BluetoothDevice, reason: Int) {
+        nexusManager?.close()
+        nexusManager = null
         state = false
         model.connect.value = state
         LogUtils.d(mydevice.name)
@@ -401,6 +448,8 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
 
     @SuppressLint("MissingPermission")
     override fun onDeviceFailedToConnect(device: BluetoothDevice, reason: Int) {
+        nexusManager?.close()
+        nexusManager = null
         state = false
         LogUtils.d(mydevice.name)
         model.connect.value = state
@@ -409,6 +458,11 @@ class Bp2BleInterface : ConnectionObserver, LepuBleManager.onNotifyListener {
     }
 
     override fun onDeviceReady(device: BluetoothDevice) {
+        if (model.isNexus.value == true) {
+            state = true
+            model.connect.value = true
+            android.util.Log.i("Bp2aNexus", "GATT profile initialized")
+        }
         connecting = false
 //        LogUtils.d(mydevice.name)
     }

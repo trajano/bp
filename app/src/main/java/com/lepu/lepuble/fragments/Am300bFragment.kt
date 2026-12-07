@@ -64,7 +64,7 @@ class Am300bFragment : Fragment() {
         set_sn.setOnClickListener {
             val sn = et_sn.text.toString()
             if (sn.length != 4) {
-                Toast.makeText(activity, "请输入正确SN", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "Enter a valid serial number.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             LogUtils.d("set sn: $sn")
@@ -440,9 +440,9 @@ class Am300bFragment : Fragment() {
 
         model.emgState.observe(this, {
             if (it) {
-                Toast.makeText(context, "开始EMG上传", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "EMG streaming started.", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "停止EMG上传", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "EMG streaming stopped.", Toast.LENGTH_SHORT).show()
             }
         })
 
@@ -467,15 +467,15 @@ class Am300bFragment : Fragment() {
             electrode_lead.text = if (it.electrode1) {
                 ""
             } else {
-                "电极1脱落"
+                "Electrode 1 detached"
             }
 
             var probe = ""
             if (!it.probeA) {
-                probe += "A脱落"
+                probe += "Channel A detached"
             }
             if (!it.probeB) {
-                probe += "B脱落"
+                probe += "Channel B detached"
             }
             probe_lead.text = probe
         })

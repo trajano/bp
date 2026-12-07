@@ -178,7 +178,7 @@
                 </LinearLayout>
 
                 <Button
-                    android:text="设置序列"
+                    android:text="Set serial number"
                     android:textColor="@color/color_white"
                     android:id="@+id/send_cmd"
                     app:layout_constraintTop_toBottomOf="@id/child"

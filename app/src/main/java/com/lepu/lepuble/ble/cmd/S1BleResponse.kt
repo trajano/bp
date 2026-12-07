@@ -70,7 +70,7 @@ class S1BleResponse {
                 0x01.toByte() -> unit = "lb"
                 0x02.toByte() -> unit = "st"
                 0x03.toByte() -> unit = "lb-st"
-                0x04.toByte() -> unit = "斤"
+                0x04.toByte() -> unit = "jin"
             }
             amp = ((bytes[index] and 0xf0.toByte()).toInt() shr 4)
             index++

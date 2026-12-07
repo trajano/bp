@@ -1,4 +1,15 @@
 <resources>
+    <string name="bp2_serial_number">Serial number: %1$s</string>
+    <string name="bp2_nexus_connected">BP2A Nexus connected</string>
+    <string name="bp2_nexus_disconnected">BP2A Nexus disconnected</string>
+    <string name="bp2_nexus_read_history">Read stored BP</string>
+    <string name="bp2_nexus_protocol_ready">BP2A Nexus ready</string>
+    <string name="bp2_nexus_view_history">View history</string>
+    <string name="bp2_nexus_history_count">View history (%1$d)</string>
+    <string name="bp2_nexus_history_row">%1$s · User %2$d\n%3$d/%4$d mmHg · Mean %5$d mmHg · Pulse %6$d bpm</string>
+    <string name="permission_bluetooth_location">Allow Nearby devices and Location to continue.</string>
+    <string name="permission_location">Allow Location to continue.</string>
+    <string name="permission_open_settings">Open app settings</string>
     <string name="app_name">Lepu Ble</string>
     <string name="app_name_er1">Lepu ER1</string>
     <string name="app_name_er2">Lepu ER2</string>
@@ -17,43 +28,43 @@
     <string name="download_file">download 1st file</string>
     <string name="rt_data">RT Data</string>
 
-    <string name="name_er1">乐普心贴</string>
+    <string name="name_er1">Lepu ECG patch</string>
     <string name="name_er2">ER2</string>
-    <string name="name_kca">动态血压计</string>
-    <string name="name_o2">腕式血氧仪</string>
-    <string name="name_o2_max">腕式血氧仪 Max</string>
-    <string name="name_scale">S1 体脂秤</string>
+    <string name="name_kca">Ambulatory blood pressure monitor</string>
+    <string name="name_o2">Wrist pulse oximeter</string>
+    <string name="name_o2_max">Wrist pulse oximeter Max</string>
+    <string name="name_scale">S1 body fat scale</string>
 
-    <string name="add_module">添加模块</string>
+    <string name="add_module">Add module</string>
 
-    <string name="relay_info">收发器信息</string>
-    <string name="host_config">中央站配置</string>
-    <string name="bind_device">绑定设备</string>
-    <string name="lock_screen">锁定</string>
-    <string name="user_agreement">用户协议</string>
+    <string name="relay_info">Transceiver information</string>
+    <string name="host_config">Central station settings</string>
+    <string name="bind_device">Link device</string>
+    <string name="lock_screen">Lock</string>
+    <string name="user_agreement">User agreement</string>
 
-    <string name="measure_config">定时测量</string>
-    <string name="measure_config_note">请确保将血压计开关拨至自动模式</string>
+    <string name="measure_config">Scheduled measurements</string>
+    <string name="measure_config_note">Set the blood pressure monitor switch to automatic mode.</string>
 
-    <string name="not_bound">未绑定</string>
-    <string name="unbind">解绑</string>
+    <string name="not_bound">Unlinked</string>
+    <string name="unbind">Unlink</string>
 
-    <string name="disclaimer">免责声明</string>
-    <string name="app_version">APP版本</string>
-    <string name="check_update">检测更新</string>
+    <string name="disclaimer">Disclaimer</string>
+    <string name="app_version">App version</string>
+    <string name="check_update">Check for updates</string>
 
-    <string name="about">关于</string>
-    <string name="newest_app_version">当前已经是最新版本</string>
-    <string name="update_version_tip">当前版本%s，最新版本%s，确定升级吗</string>
-    <string name="net_request_data">正在请求数据</string>
-    <string name="checking">正在检测中</string>
-    <string name="cancel">取消</string>
-    <string name="sure">确定</string>
+    <string name="about">About</string>
+    <string name="newest_app_version">You have the latest version.</string>
+    <string name="update_version_tip">Current version %1$s. New version %2$s. Update now?</string>
+    <string name="net_request_data">Requesting data</string>
+    <string name="checking">Checking</string>
+    <string name="cancel">Cancel</string>
+    <string name="sure">OK</string>
 
     <array name="modules">
-        <item>乐普心贴</item>
-        <item>腕式血氧仪</item>
-        <item>动态血压计</item>
+        <item>Lepu ECG patch</item>
+        <item>Wrist pulse oximeter</item>
+        <item>Ambulatory blood pressure monitor</item>
     </array>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>

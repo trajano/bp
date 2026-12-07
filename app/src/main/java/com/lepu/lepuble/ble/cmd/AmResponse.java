@@ -55,7 +55,7 @@ public class AmResponse {
         @NonNull
         @Override
         public String toString() {
-            return "肌肉刺激参数" + "\n" +
+            return "Muscle stimulation settings" + "\n" +
                     "Freq: " + freq_a + " ~ " + freq_b + " Hz\n" +
                     "Pulse: " + bandwidth_a + " ~ " + bandwidth_b + " us\n" +
                     "RaiseTime: " + raise_a + " ~ " + raise_b + " s\n" +
@@ -84,7 +84,7 @@ public class AmResponse {
         @NonNull
         @Override
         public String toString() {
-            return "刺激强度" + "\n" +
+            return "Stimulation intensity" + "\n" +
                     "A: " + valueA + "\n" +
                     "B: " + valueB;
         }
@@ -105,7 +105,7 @@ public class AmResponse {
         @NonNull
         @Override
         public String toString() {
-            return "下位机状态" + "\n" +
+            return "Device status" + "\n" +
                     "A: " + statusA + "\n" +
                     "B: " + statusB;
         }
@@ -113,14 +113,14 @@ public class AmResponse {
 
     static String getStatus(byte b) {
         switch (b) {
-            case (byte) 0x00: return "空闲";
-            case (byte) 0x01: return "评估/反馈训练(EMG上传)";
-            case (byte) 0x02: return "肌肉刺激";
-            case (byte) 0x03: return "肌电触发刺激";
-            case (byte) 0x04: return "调试模式(EMG原始数据上传)";
-            case (byte) 0x05: return "充电中";
-            case (byte) 0x06: return "EMG硬件增益定标";
-            case (byte) 0xf1: return "硬件故障";
+            case (byte) 0x00: return "Idle";
+            case (byte) 0x01: return "Assessment or feedback training (EMG streaming)";
+            case (byte) 0x02: return "Muscle stimulation";
+            case (byte) 0x03: return "EMG-triggered stimulation";
+            case (byte) 0x04: return "Debug mode (raw EMG streaming)";
+            case (byte) 0x05: return "Charging";
+            case (byte) 0x06: return "EMG hardware gain calibration";
+            case (byte) 0xf1: return "Hardware fault";
             default: return "undefined";
         }
     }

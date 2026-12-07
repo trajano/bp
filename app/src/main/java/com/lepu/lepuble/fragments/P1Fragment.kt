@@ -101,9 +101,9 @@ class P1Fragment : Fragment() {
         })
         model.power.observe(this, {
             if (it) {
-                power.text = "停止按摩"
+                power.text = "Stop massage"
             } else {
-                power.text = "开始按摩"
+                power.text = "Start massage"
             }
         })
         model.mode.observe(this, {
@@ -121,7 +121,7 @@ class P1Fragment : Fragment() {
         })
         model.duration.observe(this, {
             duration.value = (3-it)*5.0f
-            duration_val.text = "${(3-it)*5}分钟"
+            duration_val.text = "${(3-it)*5} min"
         })
     }
 

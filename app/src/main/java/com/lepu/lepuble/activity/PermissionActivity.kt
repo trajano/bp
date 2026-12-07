@@ -1,19 +1,18 @@
 package com.lepu.lepuble.activity
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
+import android.provider.Settings
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.afollestad.materialdialogs.MaterialDialog
-import com.blankj.utilcode.util.LogUtils
 import com.lepu.lepuble.BuildConfig
 import com.lepu.lepuble.R
 import com.lepu.lepuble.objs.Bluetooth
@@ -22,16 +21,38 @@ import com.lepu.lepuble.vals.curModel
 class PermissionActivity : AppCompatActivity() {
 
     private val permissionRequestCode = 521
+    private val requiredPermissions: Array<String>
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        } else {
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_permission)
-
         checkModel()
 
-        checkVersion()
-
-//        requestLocation()
+        val settingsButton = findViewById<Button>(R.id.permission_settings)
+        settingsButton.setOnClickListener {
+            val appUri = Uri.fromParts("package", packageName, null)
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri))
+        }
+        if (hasRequiredPermissions()) {
+            openMainScreen()
+        } else if (savedInstanceState == null) {
+            ActivityCompat.requestPermissions(this, requiredPermissions, permissionRequestCode)
+        } else if (savedInstanceState.getBoolean("permissionDenied")) {
+            showPermissionExplanation()
+        }
     }
 
     private fun checkModel() {
@@ -53,103 +74,51 @@ class PermissionActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkVersion() {
-        val version = android.os.Build.VERSION.SDK_INT
-        if (version < android.os.Build.VERSION_CODES.N) {
-            MaterialDialog(this).show {
-                title(text = "NOTICE")
-                message(text = "Your phone is not supported, please update to Android 7.0!")
-                positiveButton(text = "Confirm") {
-                    finish()
-                }
-            }
+    private fun hasRequiredPermissions(): Boolean = requiredPermissions.all { permission ->
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != permissionRequestCode) return
+
+        if (hasRequiredPermissions()) {
+            openMainScreen()
         } else {
-//            requestLocation()
-            requestPermission()
-//            checkBt()
+            showPermissionExplanation()
         }
     }
 
-    private fun requestLocation() {
-        /**
-         * 检查是否开启location
-         */
-        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-        val enable = lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
-        LogUtils.d("location enable: $enable")
-
-        if (!enable) {
-            Toast.makeText(this, "请打开手机定位", Toast.LENGTH_SHORT).show()
-        } else {
-            requestPermission()
-        }
+    private fun openMainScreen() {
+        if (isFinishing) return
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
     }
 
-    private fun requestPermission() {
-        val ps : Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            arrayOf(
-                Manifest.permission.BLUETOOTH,
-                Manifest.permission.BLUETOOTH_ADMIN,
-                Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        } else {
-            arrayOf(
-                Manifest.permission.BLUETOOTH,
-                Manifest.permission.BLUETOOTH_ADMIN,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        }
-
-        for (p  in ps) {
-            if (!checkP(p)) {
-                ActivityCompat.requestPermissions(this, ps, permissionRequestCode)
-                return
-            }
-        }
-
-        permissionFinished()
+    private fun showPermissionExplanation() {
+        val message = findViewById<TextView>(R.id.permission_explanation)
+        message.setText(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.string.permission_bluetooth_location
+            else R.string.permission_location
+        )
+        message.visibility = View.VISIBLE
+        findViewById<Button>(R.id.permission_settings).visibility = View.VISIBLE
     }
 
-    private fun checkP(p: String) : Boolean {
-        return ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun permissionFinished() {
-//        checkBt()
-        val i = Intent(this, MainActivity::class.java)
-        startActivity(i)
-        this.finish()
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun checkBt() {
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        if (adapter == null) {
-            Toast.makeText(this, "不支持蓝牙", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (adapter.isEnabled) {
-            val i = Intent(this, MainActivity::class.java)
-            startActivity(i)
-            this.finish()
-        } else {
-            if (adapter.enable()) {
-                val i = Intent(this, MainActivity::class.java)
-                startActivity(i)
-                this.finish()
-            } else {
-                Toast.makeText(this, "蓝牙打开失败", Toast.LENGTH_SHORT).show()
-            }
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(
+            "permissionDenied",
+            findViewById<TextView>(R.id.permission_explanation).visibility == View.VISIBLE
+        )
     }
 
     override fun onResume() {
         super.onResume()
-//        requestLocation()
+        if (hasRequiredPermissions()) openMainScreen()
     }
 }
